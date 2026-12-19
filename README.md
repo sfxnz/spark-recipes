@@ -1,42 +1,57 @@
+<p align="center">
+  <img src="assets/spec-card-stone.png" alt="DeepSeek V4.1-Flash 1214 · 2.78 bpw EXL3 · 2× NVIDIA DGX Spark" width="100%">
+</p>
+
 # spark-recipes
 
-Recipes for running open-weight models on 1× and 2× NVIDIA DGX Spark (GB10) with vLLM. Each recipe is its own repo with `run.sh` / `stop.sh`, a pinned image, a model snapshot pin where the README states one, and a table measured in this lab. The 2× Spark recipes also carry refuse-guards in `run.sh` for settings that were measured to fail on this hardware, a frozen decode benchmark (`bench_decode.py`), agent-readiness probes (tool-call, multi-turn, thinking-off, long-context needle), and published evidence. Every number below is copied from the recipe's README. A cell is `—` where the README does not state the value.
+**One-command recipes for frontier open-weight models on 1× and 2× NVIDIA DGX Spark (GB10).**
+
+Clone, `./run.sh`, serve. Every recipe pins its image and weights, refuses settings that were measured to fail on this hardware, and publishes the evidence behind every number.
 
 ## Recipes
 
-| Model | Hardware | Engine + image pin | Quant | Max context | Decode tok/s c=1 (prose) | Decode tok/s c=2 (prose) | Spec decode | Notes | Last verified | Link |
-|---|---|---|---|---|---:|---:|---|---|---|---|
-| DeepSeek-V4.1-Flash-1214 (552B / 15.4B active + 196B Engram) | 2× Spark, TP=2 | vLLM + vllm-exl3 · `dsv41-flash-exl3-sm121:e23-1214` · HF `72eafca` | 2.780 bpw per-expert mixed-K MCG EXL3 | 500,000+ (2.28M FP8 KV pool) | 49.3 (122.8 struct) | 100.4 @ c4 (288.7 struct) | Chained 2-block DSpark | Online MXFP8 `lm_head`, 1214 `tokenize_prompt` parallel-tool parity, Vision (`vision=Red`), 4x256K soak PASS, MMLU 94.74%, 4K/16K/64K prefill 2,711/3,721/4,273 tok/s, short TTFT 80.1 ms. Weights on [HF](https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3). | 2026-12-15 | [repo](https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark) |
-| DeepSeek-V4-Flash-Vision-Exp (284B / 13B active + 32-layer ViT) | 2× Spark, TP=2 | vLLM (B12X) · `dsv4-flash-vision-sm121` built from `eugr/spark-vllm-b12x@sha256:7dc02f16…` · snapshot `86f746b` | MXFP4 experts, FP8 attention | 1,048,576 | 26.2 | 20.5 (agg 40.5) | DSpark-6 | Vision wired (`image_url`, `smoke_vision.py`). 1M window on a 12 GiB fp8 KV pin (pool 1,250,741 tokens). Needles: 13,349 and 53,349 tokens hit, 200,013 missed, 1M not run. Thinking off by default. `run.sh` refuses a KV pin below 12 GiB above a 289,024 window; do not raise `MAX_NUM_SEQS` on this pin. | 2026-09-02 | [repo](https://github.com/sfxnz/DeepSeek-V4-Flash-Vision-Exp-vLLM-2x-DGX-Spark) |
-| GLM-5.3-Flash-NVFP4 (320B / 18B active) | 2× Spark, TP=2 | vLLM · local `glm53-sm121-v11` chain built from `vllm/vllm-openai:glm53-flash-arm64-cu130` · checkpoint `caca4e6` | NVFP4 weight-only on routed experts | 327,680 (native 1,048,576) | 21.2 | 16.6 (agg 33.2) | DFlash2-7 (`SPEC=mtp` for MTP-4) | 318,123-token needle (97% of window) answered exactly. `chat_template.jinja` fixes the thinking-off CoT leak. `run.sh` refuses > 327,680 on fp8 KV and any MoE backend other than marlin (`flashinfer_cutlass` OOM'd spark2). | 2026-09-02 | [repo](https://github.com/sfxnz/GLM-5.3-Flash-NVFP4-vLLM-2x-DGX-Spark) |
-| Nemotron 3.5 Lightning 30B-A3B NVFP4 | 1× Spark | vLLM · `vllm/vllm-openai:v0.27.1` (stock) | NVFP4 (`modelopt_mixed`) | 262,144 | ~93 ¹ | — | DSpark, 3 draft tokens | Hybrid Mamba-2 + MoE. Prefill ~678 tok/s, TTFT p50 ~246 ms, mixed agent bench 20/20 OK. `gpu-memory-utilization 0.8`. | 2026-08-12 | [repo](https://github.com/sfxnz/Nemotron-3.5-Lightning-vLLM-DGX-Spark) |
-| Ornith-1.5-35B-A3B-NVFP4 | 1× Spark, TP=1 | vLLM · `vllm/vllm-openai:v0.27.1` @ `sha256:0a51ea5b…` · snapshot `9660379` | ModelOpt W4A16_NVFP4 experts + FP8 attention | 262,144 | — ² | — ² | MTP-3 | `vllm bench serve` tables only: 52.61 tok/s output at max-concurrency 1 (completions 256/128), 89.88 at max-concurrency 2 (completions 256/512). Thinking off required for chat benches. `gpu-memory-utilization 0.4`; 59Gi used / 121Gi total after load. | 2026-08-19 | [repo](https://github.com/sfxnz/Ornith-1.5-35B-A3B-NVFP4-DGX-Spark) |
+| Model | Hardware | Engine | Quant | C1 decode | Weights |
+|---|---|---|---|---:|---|
+| [DeepSeek-V4.1-Flash-1214](https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark) | 2× Spark, TP=2 | vLLM + vllm-exl3 | 2.780 bpw per-expert mixed-K MCG EXL3 | 49.28 tok/s greedy prose · 100.41 tok/s C4 aggregate | [HF](https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3) |
+| [DeepSeek-V4.1-Flash-1017](https://github.com/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark) | 2× Spark, TP=2 | vLLM + vllm-exl3 | 2.70 bpw mixed-K MCG EXL3 | 53.9 tok/s greedy prose | [HF](https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3) |
+| [DeepSeek-V4.1-Flash](https://github.com/sfxnz/DeepSeek-V4.1-Flash-EXL3-vLLM-2x-DGX-Spark) | 2× Spark, TP=2 | vLLM + vllm-exl3 | 2.0 bpw MCG EXL3 (Viterbi re-encode) | 43.73 tok/s prose_long | [HF](https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-EXL3) |
+| [DeepSeek-V4.1-Flash (TensorFold)](https://github.com/sfxnz/DeepSeek-V4.1-Flash-EXL3-TensorFold-2x-DGX-Spark) | 2× Spark, TP=2 | TensorFold | 2.0 bpw MCG EXL3 (Viterbi re-encode) | 59.3 tok/s prose | [HF](https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-EXL3) |
+| [GLM-5.3-Flash EXL3 4bpw](https://github.com/sfxnz/GLM-5.3-Flash-EXL3-4bpw-TensorFold-2x-DGX-Spark) | 2× Spark, TP=2 | TensorFold (patched) | 4.00 bpw MCG EXL3 | 40.30 tok/s prose (strict T=1.0) | [HF](https://huggingface.co/sfxnz/GLM-5.3-Flash-EXL3-4bpw) |
+| [GLM-5.3-Flash NVFP4](https://github.com/sfxnz/GLM-5.3-Flash-NVFP4-vLLM-2x-DGX-Spark) | 2× Spark, TP=2 | vLLM | NVFP4 | 30.04 tok/s prose | [nvidia](https://huggingface.co/nvidia/GLM-5.3-Flash-NVFP4) |
+| [DeepSeek-V4-Flash-Vision-Exp](https://github.com/sfxnz/DeepSeek-V4-Flash-Vision-Exp-vLLM-2x-DGX-Spark) | 2× Spark, TP=2 | vLLM (B12X) | MXFP4 experts, FP8 attention | 26.2 tok/s prose | upstream |
+| [Qwen3.8-Flash-Next (vLLM)](https://github.com/sfxnz/Qwen3.8-Flash-Next-NVFP4-vLLM-2x-DGX-Spark) | 2× Spark, TP=2 | vLLM | NVFP4 | 56.9 tok/s prose | upstream |
+| [Qwen3.8-Flash-Next (TensorFold)](https://github.com/sfxnz/Qwen3.8-Flash-Next-TensorFold-2x-DGX-Spark) | 2× Spark, TP=2 | TensorFold | MLX affine 4-bit | 69.6 tok/s prose | upstream |
+| [Qwen4-35B-A3B-FP8](https://github.com/sfxnz/Qwen4-35B-A3B-FP8-vLLM-DGX-Spark) | 1× Spark | vLLM | FP8 | 66.63 tok/s greedy prose (native MTP k=1) | upstream |
+| [Nemotron 3.5 Lightning 30B-A3B](https://github.com/sfxnz/Nemotron-3.5-Lightning-vLLM-DGX-Spark) | 1× Spark | vLLM (stock) | NVFP4 | ~93 tok/s (L.A.I.L lab bench) | upstream |
+| [Nemotron 3.5 Super VL 120B-A12B](https://github.com/sfxnz/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4-DGX-SPARK) | 1× Spark | vLLM | NVFP4 | 48 tok/s per user, 1 user (`vllm bench serve`) | upstream |
+| [Ornith-1.5-35B-A3B](https://github.com/sfxnz/Ornith-1.5-35B-A3B-NVFP4-DGX-Spark) | 1× Spark | vLLM | NVFP4 | — (vllm bench serve tables only) | upstream |
+| [Inkling-2-Mini](https://github.com/sfxnz/Inkling-2-Mini-TensorFold-DGX-Spark) | 1× Spark | TensorFold (patched) | NVFP4/MXFP8 | 56.95 tok/s greedy prose | upstream |
 
-¹ Nemotron's `~93 tok/s` is the L.A.I.L lab bench (`Decode (c=1, median)`, run id `20260812T131332Z_d0f7ae`), not the prose harness used by the 2× Spark recipes.
-² The Ornith README publishes `vllm bench serve` output throughput per command and says not to treat any one tok/s as a general decode number; its max-concurrency 1 run reported peak concurrent 2.
+C1 decode is the single-stream prose figure each recipe README publishes. Harnesses differ slightly between recipes; see each repo before comparing across rows.
 
-"Last verified" is the date stated in the README (Nemotron run id, Ornith "19 Aug 2026"), the re-bench date for GLM and DeepSeek (`evidence/rebench-20260902T*` in each repo), otherwise the last commit on `main`.
+## Quick start
 
-## Methodology
+```bash
+git clone https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark
+cd DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark
+./run.sh      # builds the image, downloads the pack on both nodes, starts TP=2 vLLM + the DeepSeek API gateway
+./stop.sh
+```
 
-- **Decode bench (2× Spark recipes).** `bench_decode.py` is frozen in each repo. Decode only, streamed greedy, thinking off, 200 completion tokens, 3-run median, concurrency 1 and 2 (`python3 bench_decode.py` runs both phases at c=1,2). Only prose decode (free text) is published; the structured phase stays in the raw `bench.txt` evidence and is not tabled here or in the recipe READMEs. Tables report median per-stream decode tok/s, aggregate tok/s, and TTFT p50, run against the repo's default `run.sh` settings.
-- **Decode bench (1× Spark recipes).** Ornith uses `vllm bench serve` inside the live container, one bench at a time, each table labelled with the `max-concurrency` that was passed. Nemotron numbers come from the L.A.I.L lab bench with the run id stated in its README.
-- **One change at a time.** Knobs (spec tokens, KV pin, batched tokens, CUDA graph ladder, async scheduling, MoE backend) are changed one at a time against the frozen table and reverted when they do not beat noise or when they regress another cell. The READMEs record the reverted values and the numbers that drove the revert.
-- **Refuse-guards.** `run.sh` exits instead of booting a setting that was measured to fail: GLM refuses `--max-model-len` above 327,680 on fp8 KV and any MoE backend other than marlin; DeepSeek refuses `--max-model-len` above 1,048,576, a KV pin below 12 GiB when the window is above 289,024, `MAX_NUM_SEQS` above 2, and `NUM_SPECULATIVE_TOKENS` not divisible by 3. `FORCE_UNSAFE_*=1` overrides.
-- **Agent-readiness probes.** Unique-salt needle prefill (`needle_probe.py`, pass/fail for a context window, not a tok/s bench; `--concurrency 2` also checks the serve survives two long prompts), thinking-off smoke (`temperature 0`, content must not start with chain-of-thought), tool-call smoke (`smoke_tools.py`), vision smoke (`smoke_vision.py`, must not return HTTP 400 `is not a multimodal model`), and a Hermes-style tool follow-up on GLM. Ornith's ready-gate is a `pong` chat with both `thinking:false` and `enable_thinking:false`.
-- **Evidence.** Hypotheses, the decision log, the trail, probe outputs, and `bench_decode.py` `SUMMARY` JSON are published in each repo's `evidence/` directory.
-- **Memory.** Unified memory is read with `free -h`, not `nvidia-smi`.
+## How numbers are measured
+
+- Decode comes from the frozen `bench_decode.py` in each recipe; published evidence lives in each repo's `evidence/` or `results/`.
+- Knobs are changed one at a time against the frozen table and reverted when they do not beat noise.
+- `run.sh` refuses settings measured to fail, rather than documenting them as footnotes.
+- Unified memory is read with `free -h`, not `nvidia-smi`.
 
 ## Hardware
 
-- 2× recipes: "Two DGX Sparks on the QSFP RoCE link (stock `10.100.8.1` / `10.100.8.2`)", tensor-parallel 2, head `spark1` and worker `spark2`. Pin `NCCL_IB_HCA`: GB10 exposes four HCAs and two of them are DOWN; unpinned NCCL picks a dead one and fails with `unhandled system error`. This lab uses `enp1s0f1np1` / `rocep1s0f1`; some Spark cookbooks use `enp1s0f0np0` / `rocep1s0f0`.
-- 1× recipes: one NVIDIA DGX Spark GB10 (`sm_121`), 121Gi unified memory total per `free -h`.
-- All numbers were measured on `spark1` (and `spark2` for TP=2) in the L.A.I.L lab.
-
-## Who this is for
-
-Engineers with one or two DGX Sparks who want a serve command that has already been booted and measured on the same hardware, with the settings that fail encoded as refusals in `run.sh` rather than as footnotes.
+Two DGX Sparks on the QSFP RoCE link (stock `10.100.8.1` / `10.100.8.2`), tensor-parallel 2, head `spark1`, worker `spark2`. Pin `NCCL_IB_HCA`: GB10 exposes four HCAs and two are DOWN.
 
 ## Related
 
-- [L.A.I.L](https://github.com/sfxnz/L.A.I.L): the serve and eval console that produced the Nemotron numbers. Not a recipe.
+- [sparkline](https://github.com/sfxnz/sparkline): self-hosted telemetry, alerts, and benchmarks for DGX Spark clusters.
+- [L.A.I.L](https://github.com/sfxnz/L.A.I.L): serve and eval console.
+- [spark-recipe-template](https://github.com/sfxnz/spark-recipe-template): recipe skeleton.
+- [X @sfxnz](https://x.com/sfxnz) · [Hugging Face](https://huggingface.co/sfxnz)

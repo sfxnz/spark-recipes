@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000">
+  <defs>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.035"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="1600" height="1000" fill="#F4F1EA"/>
+  <rect width="1600" height="1000" filter="url(#grain)" opacity="0.6"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" fill="#78716C" font-size="18" letter-spacing="2">
+    <text x="100" y="96">@SFXNZ · 2× NVIDIA DGX SPARK (GB10)</text>
+    <text x="1500" y="96" text-anchor="end">EXL3 · 2.78 BPW · VLLM</text>
+  </g>
+  <line x1="100" y1="126" x2="1500" y2="126" stroke="#D6D3CD" stroke-width="1"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" fill="#1C1917">
+    <text x="100" y="260" font-size="76" font-weight="600" letter-spacing="-2">DeepSeek V4.1-Flash</text>
+    <text x="100" y="322" font-size="26" fill="#57534E" font-weight="400">1214 Release · 308B MoE · 95.98% Top-1 Match vs Native</text>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">
+    <text x="100" y="425" font-size="16" fill="#78716C" letter-spacing="1.5">FOOTPRINT COMPRESSION</text>
+    <text x="1500" y="425" font-size="16" fill="#1C1917" text-anchor="end">~510 GB NATIVE → 2.78 BPW EXL3</text>
+    <line x1="100" y1="452" x2="1500" y2="452" stroke="#D6D3CD" stroke-width="2"/>
+    <line x1="100" y1="452" x2="410" y2="452" stroke="#1C1917" stroke-width="3"/>
+    <circle cx="410" cy="452" r="8" fill="#EA580C"/>
+  </g>
+  <line x1="100" y1="530" x2="1500" y2="530" stroke="#D6D3CD" stroke-width="1"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif">
+    <text x="100" y="695" font-size="112" font-weight="600" fill="#1C1917" letter-spacing="-4">49.3</text>
+    <text x="100" y="742" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" fill="#57534E" letter-spacing="1">TOK/S · C1 PROSE DECODE</text>
+
+    <text x="600" y="695" font-size="112" font-weight="600" fill="#1C1917" letter-spacing="-4">100.4</text>
+    <text x="600" y="742" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" fill="#57534E" letter-spacing="1">TOK/S · C4 AGGREGATE</text>
+
+    <text x="1100" y="695" font-size="112" font-weight="600" fill="#1C1917" letter-spacing="-4">2.28M</text>
+    <text x="1100" y="742" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" fill="#57534E" letter-spacing="1">TOKENS · FP8 KV CACHE</text>
+  </g>
+  <line x1="100" y1="870" x2="1500" y2="870" stroke="#D6D3CD" stroke-width="1"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" fill="#78716C" font-size="16" letter-spacing="1.5">
+    <text x="100" y="916">ONE COMMAND: ./run.sh</text>
+    <text x="1500" y="916" text-anchor="end">GITHUB.COM/SFXNZ/SPARK-RECIPES</text>
+  </g>
+</svg>

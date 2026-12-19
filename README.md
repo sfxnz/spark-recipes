@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/spec-card-stone.png" alt="DeepSeek V4.1-Flash 1214 · 2.78 bpw EXL3 · 2× NVIDIA DGX Spark" width="100%">
+  <img src="assets/spec-card-stone.svg" alt="DeepSeek V4.1-Flash 1214 · 2.78 bpw EXL3 · 2× NVIDIA DGX Spark" width="100%">
 </p>
 
 # spark-recipes

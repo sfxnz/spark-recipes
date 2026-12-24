@@ -37,6 +37,30 @@ def format_weights(label: str, url: str) -> str:
     return label
 
 
+def validate_decode_protocol(entry: dict, idx: int) -> list[str]:
+    """Enforce positive Non-Greedy Prose (T=0.7-1.0, thinking=true, domain=prose) metadata when present."""
+    errs: list[str] = []
+    proto = entry.get("decode_protocol")
+    if proto is None:
+        return errs
+    if not isinstance(proto, dict):
+        return [f"all_recipes[{idx}].decode_protocol must be an object"]
+    temp = proto.get("temperature")
+    if isinstance(temp, bool) or not isinstance(temp, (int, float)) or not (0.7 <= float(temp) <= 1.0):
+        errs.append(
+            f"all_recipes[{idx}].decode_protocol.temperature={temp!r} violates public decode rule (require 0.7 <= T <= 1.0)"
+        )
+    if proto.get("thinking") is not True:
+        errs.append(
+            f"all_recipes[{idx}].decode_protocol.thinking={proto.get('thinking')!r} violates public decode rule (require true)"
+        )
+    if proto.get("domain") != "prose":
+        errs.append(
+            f"all_recipes[{idx}].decode_protocol.domain={proto.get('domain')!r} violates public decode rule (require 'prose')"
+        )
+    return errs
+
+
 def validate_catalog(data: dict) -> list[str]:
     errors: list[str] = []
     for key in ("hero", "tagline", "summary", "quick_start", "recommended", "latest_breakthrough", "all_recipes"):
@@ -55,6 +79,7 @@ def validate_catalog(data: dict) -> list[str]:
         tier = entry.get("tier")
         if tier not in VALID_TIERS:
             errors.append(f"all_recipes[{idx}] invalid tier {tier!r}; expected one of {sorted(VALID_TIERS)}")
+        errors.extend(validate_decode_protocol(entry, idx))
 
     return errors
 

@@ -22,9 +22,9 @@ Clone, `./run.sh`, serve. Every recipe pins its image and weights, refuses setti
 | [Qwen3.8-Flash-Next (vLLM)](https://github.com/sfxnz/Qwen3.8-Flash-Next-NVFP4-vLLM-2x-DGX-Spark) | 2× Spark, TP=2 | vLLM | NVFP4 | 56.9 tok/s prose | upstream |
 | [Qwen3.8-Flash-Next (TensorFold)](https://github.com/sfxnz/Qwen3.8-Flash-Next-TensorFold-2x-DGX-Spark) | 2× Spark, TP=2 | TensorFold | MLX affine 4-bit | 69.6 tok/s prose | upstream |
 | [Qwen4-35B-A3B-FP8](https://github.com/sfxnz/Qwen4-35B-A3B-FP8-vLLM-DGX-Spark) | 1× Spark | vLLM | FP8 | 66.63 tok/s greedy prose (native MTP k=1) | upstream |
-| [Nemotron 3.5 Lightning 30B-A3B](https://github.com/sfxnz/Nemotron-3.5-Lightning-vLLM-DGX-Spark) | 1× Spark | vLLM (stock) | NVFP4 | ~93 tok/s (L.A.I.L lab bench) | upstream |
+| [Nemotron 3.5 Lightning 30B-A3B](https://github.com/sfxnz/Nemotron-3.5-Lightning-vLLM-DGX-Spark) | 1× Spark | vLLM (stock) | NVFP4 | ~93 tok/s (c=1 median decode bench) | upstream |
 | [Nemotron 3.5 Super VL 120B-A12B](https://github.com/sfxnz/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4-DGX-SPARK) | 1× Spark | vLLM | NVFP4 | 48 tok/s per user, 1 user (`vllm bench serve`) | upstream |
-| [Ornith-1.5-35B-A3B](https://github.com/sfxnz/Ornith-1.5-35B-A3B-NVFP4-DGX-Spark) | 1× Spark | vLLM | NVFP4 | — (vllm bench serve tables only) | upstream |
+| [Ornith-1.5-35B-A3B](https://github.com/sfxnz/Ornith-1.5-35B-A3B-NVFP4-DGX-Spark) | 1× Spark | vLLM | NVFP4 | N/A (vllm bench serve tables only) | upstream |
 | [Inkling-2-Mini](https://github.com/sfxnz/Inkling-2-Mini-TensorFold-DGX-Spark) | 1× Spark | TensorFold (patched) | NVFP4/MXFP8 | 56.95 tok/s greedy prose | upstream |
 
 C1 decode is the single-stream prose figure each recipe README publishes. Harnesses differ slightly between recipes; see each repo before comparing across rows.
@@ -39,7 +39,7 @@ The Round 48 Blackwell `sm_121a` optimizations are now the default preset in the
 | C1 prose_long / code / structured | 41.63 / 67.19 / 122.22 tok/s | **48.67 / 75.95 / 132.43 tok/s** | +16.9% / +13.0% / +8.4% |
 | C4 code / structured aggregate | 135.60 / 288.71 tok/s | **162.43 / 295.49 tok/s** | +19.8% / +2.3% |
 | Cold prefill 4K / 16K / 64K (`pp_novel`) | 2,711.1 / 3,721.0 / 4,272.8 tok/s | **2,951.2 / 4,398.4 / 4,999.5 tok/s** | +8.9% / +18.2% / +17.0% |
-| Cold prefill 128K | — | **4,960.8 tok/s** | — |
+| Cold prefill 128K | N/A | **4,960.8 tok/s** | N/A |
 | Decode at 64K context | 51.4 tok/s | **58.7 tok/s** | +14.2% |
 | Cold startup (full warmup incl. vision) | 100.1 s | **50.70–54.82 s** | −46.9% |
 | Packed KV pool for 4×500K | 6.0 GiB | **3.50–3.75 GiB**, `swap=0` | −2.5 GiB UMA |
@@ -60,7 +60,8 @@ cd DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark
 
 ## How numbers are measured
 
-- Decode comes from the frozen `bench_decode.py` in each recipe; published evidence lives in each repo's `evidence/` or `results/`.
+- Primary recipe benchmarking and cluster verification use [Sparkline](https://github.com/sfxnz/sparkline) (decode concurrency sweeps, salted cold prefill context ladders, TTFT, unified memory headroom, and GPU clock/swap telemetry).
+- Per-recipe inner-loop decode sweeps also use each repo's frozen `bench_decode.py`; published evidence lives in each repo's `evidence/` or `results/`.
 - Knobs are changed one at a time against the frozen table and reverted when they do not beat noise.
 - `run.sh` refuses settings measured to fail, rather than documenting them as footnotes.
 - Unified memory is read with `free -h`, not `nvidia-smi`.
@@ -71,7 +72,6 @@ Two DGX Sparks on the QSFP RoCE link (stock `10.100.8.1` / `10.100.8.2`), tensor
 
 ## Related
 
-- [sparkline](https://github.com/sfxnz/sparkline): self-hosted telemetry, alerts, and benchmarks for DGX Spark clusters.
-- [L.A.I.L](https://github.com/sfxnz/L.A.I.L): serve and eval console.
+- [Sparkline](https://github.com/sfxnz/sparkline): primary benchmark suite, capacity planner, and self-hosted telemetry console for DGX Spark clusters.
 - [spark-recipe-template](https://github.com/sfxnz/spark-recipe-template): recipe skeleton.
 - [X @sfxnz](https://x.com/sfxnz) · [Hugging Face](https://huggingface.co/sfxnz)

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/hero-obsidian-r48.svg" alt="DeepSeek V4.1-Flash 1214, Round 48: 58.6 tok/s C1 prose, 5,000 tok/s 64K cold prefill, 50.7 s cold startup on 2x NVIDIA DGX Spark" width="100%">
+  <img src="assets/hero-obsidian-r48.svg" alt="DeepSeek V4.1-Flash 1214, Round 48: 5,000 tok/s 64K cold prefill, 50.7 s cold startup, 3.5 GiB 4x500K packed KV on 2x NVIDIA DGX Spark" width="100%">
 </p>
 
 <p align="center">
@@ -19,10 +19,10 @@ Clone a repo and run `./run.sh` to serve. Every recipe pins its container image 
 
 | Stack | Recipe | Engine & Quant | Verified Numbers | Weights |
 |---|---|---|---|---|
-| **2x Spark Frontier (763B MoE)** | [DeepSeek-V4.1-Flash-1214](https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark) | vLLM + vllm-exl3, 2.780 bpw per-expert mixed-K MCG EXL3 | **58.61 tok/s** C1 prose median (61.95 peak), **5,000 tok/s** 64K cold prefill, **50.7 s** cold boot, 4x500K packed KV | [sfxnz/DeepSeek-V4.1-Flash-1214-EXL3](https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3) |
-| **2x Spark Clean Apache-2.0 / MIT (EXL3 4bpw)** | [GLM-5.3-Flash EXL3 4bpw](https://github.com/sfxnz/GLM-5.3-Flash-EXL3-4bpw-TensorFold-2x-DGX-Spark) | TensorFold (patched), 4.00 bpw MCG EXL3 | **40.30 tok/s** strict T=1.0 prose, MIT / Apache-2.0 stack | [sfxnz/GLM-5.3-Flash-EXL3-4bpw](https://huggingface.co/sfxnz/GLM-5.3-Flash-EXL3-4bpw) |
-| **1x Spark Fast Daily Driver (Apache-2.0 / MIT)** | [Qwen4-35B-A3B-FP8](https://github.com/sfxnz/Qwen4-35B-A3B-FP8-vLLM-DGX-Spark) | vLLM, FP8 + native MTP k=1 | **66.63 tok/s** Apache-2.0 default, 4.04M+ FP8 KV, 1M context | [Qwen/Qwen4-35B-A3B-FP8](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8) |
-| **1x Spark Compact TensorFold** | [Inkling-2-Mini](https://github.com/sfxnz/Inkling-2-Mini-TensorFold-DGX-Spark) | TensorFold (patched), NVFP4/MXFP8 + DFlash2 | **56.95 tok/s** greedy prose (54.48 sampled), 4.73M KV, **17.05 s** cold boot | [thinkingmachines/Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) |
+| **2x Spark Frontier (763B MoE)** | [DeepSeek-V4.1-Flash-1214](https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark) | vLLM + vllm-exl3, 2.780 bpw per-expert mixed-K MCG EXL3 | **5,000 tok/s** 64K cold prefill, **50.70 s** cold boot, **3.50-3.75 GiB** 4x500K packed KV, 70/70 gateway + 4/4 65K needle PASS | [sfxnz/DeepSeek-V4.1-Flash-1214-EXL3](https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3) |
+| **2x Spark Clean Apache-2.0 / MIT (EXL3 4bpw)** | [GLM-5.3-Flash EXL3 4bpw](https://github.com/sfxnz/GLM-5.3-Flash-EXL3-4bpw-TensorFold-2x-DGX-Spark) | TensorFold (patched), 4.00 bpw MCG EXL3 | **37.9 s** cold startup, MIT / Apache-2.0 stack | [sfxnz/GLM-5.3-Flash-EXL3-4bpw](https://huggingface.co/sfxnz/GLM-5.3-Flash-EXL3-4bpw) |
+| **1x Spark Fast Daily Driver (Apache-2.0 / MIT)** | [Qwen4-35B-A3B-FP8](https://github.com/sfxnz/Qwen4-35B-A3B-FP8-vLLM-DGX-Spark) | vLLM, FP8 + native MTP k=1 | **6,109 tok/s** 64K cold prefill, **46.08 s** cold boot, 4.04M+ FP8 KV, 1M context, Apache-2.0 default | [Qwen/Qwen4-35B-A3B-FP8](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8) |
+| **1x Spark Compact TensorFold** | [Inkling-2-Mini](https://github.com/sfxnz/Inkling-2-Mini-TensorFold-DGX-Spark) | TensorFold (patched), NVFP4/MXFP8 + DFlash2 | **3,024 tok/s** 16K cold prefill, **4.73M KV**, **17.05 s** cold boot | [thinkingmachines/Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) |
 
 ## Quick Start
 
@@ -40,15 +40,12 @@ The Round 48 Blackwell `sm_121a` optimizations are now the default preset in the
 
 | Metric | Stock `e23-1214` | Round 48 default | Delta |
 |---|---:|---:|---:|
-| C1 canonical prose (`:8000`, 5-run median / peak) | 49.28 tok/s | **58.61 / 61.95 tok/s** | +18.9% / +25.7% |
-| C1 prose_long / code / structured | 41.63 / 67.19 / 122.22 tok/s | **48.67 / 75.95 / 132.43 tok/s** | +16.9% / +13.0% / +8.4% |
-| C4 code / structured aggregate | 135.60 / 288.71 tok/s | **162.43 / 295.49 tok/s** | +19.8% / +2.3% |
 | Cold prefill 4K / 16K / 64K (`pp_novel`) | 2,711.1 / 3,721.0 / 4,272.8 tok/s | **2,951.2 / 4,398.4 / 4,999.5 tok/s** | +8.9% / +18.2% / +17.0% |
 | Cold prefill 128K | N/A | **4,960.8 tok/s** | N/A |
-| Decode at 64K context | 51.4 tok/s | **58.7 tok/s** | +14.2% |
 | Cold startup (full warmup incl. vision) | 100.1 s | **50.70-54.82 s** | -46.9% |
 | Packed KV pool for 4x500K | 6.0 GiB | **3.50-3.75 GiB**, `swap=0` | -2.5 GiB UMA |
 | Short-prompt TTFT (`:8000`) | 138-170 ms | 172.5 ms median | parity |
+| C1 prose decode (Non-Greedy, T=0.7-1.0, Thinking On) | Pending (T=0.7-1.0, Thinking On) | Pending (T=0.7-1.0, Thinking On) | TBD |
 
 Key `sm_121a` wins: native MXFP6 dense GEMV on all target dense layers and `lm_head` plus MXFP4 on the DSpark draft; a zero-split-K CUDA warp router GEMV (1.06 ms vs 2.84 ms Triton for `M<=8`); cuDNN `M=2048` subtiling for long prefills; TP-symmetric SWA FP8 AllGather that halves RoCE payload across 26 SWA layers; hybrid `gu64+gu128` MoE prefill with MLA fast mode; and UMA-safe post-load KV preallocation.
 
@@ -58,28 +55,28 @@ Quality gates on the default preset: quick eval PASS (`nll=0.147926`, tools 24/2
 
 | Model | Hardware | Engine | Quant | C1 Decode | Prefill | Weights |
 |---|---|---|---|---:|---:|---|
-| [DeepSeek-V4.1-Flash-1214](https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark) | 2x Spark, TP=2 | vLLM + vllm-exl3 | 2.780 bpw per-expert mixed-K MCG EXL3 | 58.61 tok/s C1 canonical prose (5-run median, 61.95 peak) | 4,999.5 tok/s (64K cold) | [HF](https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3) |
-| [GLM-5.3-Flash EXL3 4bpw](https://github.com/sfxnz/GLM-5.3-Flash-EXL3-4bpw-TensorFold-2x-DGX-Spark) | 2x Spark, TP=2 | TensorFold (patched) | 4.00 bpw MCG EXL3 | 40.30 tok/s prose (strict T=1.0) | See repo | [HF](https://huggingface.co/sfxnz/GLM-5.3-Flash-EXL3-4bpw) |
-| [Qwen4-35B-A3B-FP8](https://github.com/sfxnz/Qwen4-35B-A3B-FP8-vLLM-DGX-Spark) | 1x Spark | vLLM | FP8 | 66.63 tok/s greedy prose (native MTP k=1) | 6,108.9 tok/s (64K cold) | [upstream](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8) |
-| [Inkling-2-Mini](https://github.com/sfxnz/Inkling-2-Mini-TensorFold-DGX-Spark) | 1x Spark | TensorFold (patched) | NVFP4/MXFP8 + DFlash2 | 56.95 tok/s greedy prose (54.48 sampled) | 3,024.4 tok/s (16K cold) | [upstream](https://huggingface.co/thinkingmachines/Inkling-2-Mini) |
-| [GLM-5.3-Flash NVFP4](https://github.com/sfxnz/GLM-5.3-Flash-NVFP4-vLLM-2x-DGX-Spark) | 2x Spark, TP=2 | vLLM | NVFP4 | 30.04 tok/s prose | See repo | [nvidia](https://huggingface.co/nvidia/GLM-5.3-Flash-NVFP4) |
-| [Nemotron 3.5 Lightning 30B-A3B](https://github.com/sfxnz/Nemotron-3.5-Lightning-vLLM-DGX-Spark) | 1x Spark | vLLM (stock) | NVFP4 | ~93 tok/s (c=1 median decode bench) | See repo | [upstream](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4) |
-| [Nemotron 3.5 Super VL 120B-A12B](https://github.com/sfxnz/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4-DGX-SPARK) | 1x Spark | vLLM | NVFP4 | 48 tok/s per user, 1 user (`vllm bench serve`) | See repo | [upstream](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4) |
+| [DeepSeek-V4.1-Flash-1214](https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark) | 2x Spark, TP=2 | vLLM + vllm-exl3 | 2.780 bpw per-expert mixed-K MCG EXL3 | Pending (T=0.7-1.0, Thinking On) | 4,999.5 tok/s (64K cold) | [HF](https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3) |
+| [GLM-5.3-Flash EXL3 4bpw](https://github.com/sfxnz/GLM-5.3-Flash-EXL3-4bpw-TensorFold-2x-DGX-Spark) | 2x Spark, TP=2 | TensorFold (patched) | 4.00 bpw MCG EXL3 | Pending (T=0.7-1.0, Thinking On) | See repo | [HF](https://huggingface.co/sfxnz/GLM-5.3-Flash-EXL3-4bpw) |
+| [Qwen4-35B-A3B-FP8](https://github.com/sfxnz/Qwen4-35B-A3B-FP8-vLLM-DGX-Spark) | 1x Spark | vLLM | FP8 | Pending (T=0.7-1.0, Thinking On) | 6,108.9 tok/s (64K cold) | [upstream](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8) |
+| [Inkling-2-Mini](https://github.com/sfxnz/Inkling-2-Mini-TensorFold-DGX-Spark) | 1x Spark | TensorFold (patched) | NVFP4/MXFP8 + DFlash2 | Pending (T=0.7-1.0, Thinking On) | 3,024.4 tok/s (16K cold) | [upstream](https://huggingface.co/thinkingmachines/Inkling-2-Mini) |
+| [GLM-5.3-Flash NVFP4](https://github.com/sfxnz/GLM-5.3-Flash-NVFP4-vLLM-2x-DGX-Spark) | 2x Spark, TP=2 | vLLM | NVFP4 | Pending (T=0.7-1.0, Thinking On) | See repo | [nvidia](https://huggingface.co/nvidia/GLM-5.3-Flash-NVFP4) |
+| [Nemotron 3.5 Lightning 30B-A3B](https://github.com/sfxnz/Nemotron-3.5-Lightning-vLLM-DGX-Spark) | 1x Spark | vLLM (stock) | NVFP4 | Pending (T=0.7-1.0, Thinking On) | See repo | [upstream](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4) |
+| [Nemotron 3.5 Super VL 120B-A12B](https://github.com/sfxnz/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4-DGX-SPARK) | 1x Spark | vLLM | NVFP4 | Pending (T=0.7-1.0, Thinking On) | See repo | [upstream](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4) |
 
-C1 decode is the single-stream prose figure published in each recipe README. Harnesses differ across older drops; check each repo before comparing rows directly.
+C1 decode requires verified Non-Greedy Prose (T=0.7-1.0, Thinking On) receipts; entries without verified receipts are marked Pending until re-measured.
 
 <details>
 <summary>Older checkpoints and archived drops (7 recipes)</summary>
 
 | Model | Hardware | Engine | Quant | C1 Decode | Notes | Weights |
 |---|---|---|---|---:|---|---|
-| [DeepSeek-V4.1-Flash-1017](https://github.com/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark) | 2x Spark, TP=2 | vLLM + vllm-exl3 | 2.70 bpw mixed-K MCG EXL3 | 53.9 tok/s greedy prose | Superseded by DeepSeek-V4.1-Flash-1214 | [HF](https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3) |
-| [DeepSeek-V4.1-Flash](https://github.com/sfxnz/DeepSeek-V4.1-Flash-EXL3-vLLM-2x-DGX-Spark) | 2x Spark, TP=2 | vLLM + vllm-exl3 | 2.0 bpw MCG EXL3 (Viterbi re-encode) | 43.73 tok/s prose_long | Earlier 2.0 bpw pack; superseded by 1214 2.78 bpw | [HF](https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-EXL3) |
-| [DeepSeek-V4.1-Flash (TensorFold)](https://github.com/sfxnz/DeepSeek-V4.1-Flash-EXL3-TensorFold-2x-DGX-Spark) | 2x Spark, TP=2 | TensorFold | 2.0 bpw MCG EXL3 (Viterbi re-encode) | 59.3 tok/s prose | Earlier 2.0 bpw checkpoint on TensorFold | [HF](https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-EXL3) |
-| [DeepSeek-V4-Flash-Vision-Exp](https://github.com/sfxnz/DeepSeek-V4-Flash-Vision-Exp-vLLM-2x-DGX-Spark) | 2x Spark, TP=2 | vLLM (B12X) | MXFP4 experts, FP8 attention | 26.2 tok/s prose | Archived experimental vision checkpoint | upstream |
-| [Qwen3.8-Flash-Next (vLLM)](https://github.com/sfxnz/Qwen3.8-Flash-Next-NVFP4-vLLM-2x-DGX-Spark) | 2x Spark, TP=2 | vLLM | NVFP4 | 56.9 tok/s prose | Older Qwen3.8 checkpoint | [upstream](https://huggingface.co/nvidia/Qwen3.8-Flash-Next-NVFP4) |
-| [Qwen3.8-Flash-Next (TensorFold)](https://github.com/sfxnz/Qwen3.8-Flash-Next-TensorFold-2x-DGX-Spark) | 2x Spark, TP=2 | TensorFold | MLX affine 4-bit | 69.6 tok/s prose | Older Qwen3.8 checkpoint | upstream |
-| [Ornith-1.5-35B-A3B](https://github.com/sfxnz/Ornith-1.5-35B-A3B-NVFP4-DGX-Spark) | 1x Spark | vLLM | NVFP4 | N/A (`vllm bench serve` tables only) | Archived 1x Spark drop (`vllm bench serve` tables only) | [upstream](https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-NVFP4) |
+| [DeepSeek-V4.1-Flash-1017](https://github.com/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark) | 2x Spark, TP=2 | vLLM + vllm-exl3 | 2.70 bpw mixed-K MCG EXL3 | Pending (T=0.7-1.0, Thinking On) | Decode pending Non-Greedy Prose (T=0.7-1.0, Thinking On) re-measurement | [HF](https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3) |
+| [DeepSeek-V4.1-Flash](https://github.com/sfxnz/DeepSeek-V4.1-Flash-EXL3-vLLM-2x-DGX-Spark) | 2x Spark, TP=2 | vLLM + vllm-exl3 | 2.0 bpw MCG EXL3 (Viterbi re-encode) | Pending (T=0.7-1.0, Thinking On) | Decode pending Non-Greedy Prose (T=0.7-1.0, Thinking On) re-measurement | [HF](https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-EXL3) |
+| [DeepSeek-V4.1-Flash (TensorFold)](https://github.com/sfxnz/DeepSeek-V4.1-Flash-EXL3-TensorFold-2x-DGX-Spark) | 2x Spark, TP=2 | TensorFold | 2.0 bpw MCG EXL3 (Viterbi re-encode) | Pending (T=0.7-1.0, Thinking On) | Decode pending Non-Greedy Prose (T=0.7-1.0, Thinking On) re-measurement | [HF](https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-EXL3) |
+| [DeepSeek-V4-Flash-Vision-Exp](https://github.com/sfxnz/DeepSeek-V4-Flash-Vision-Exp-vLLM-2x-DGX-Spark) | 2x Spark, TP=2 | vLLM (B12X) | MXFP4 experts, FP8 attention | Pending (T=0.7-1.0, Thinking On) | Decode pending Non-Greedy Prose (T=0.7-1.0, Thinking On) re-measurement | upstream |
+| [Qwen3.8-Flash-Next (vLLM)](https://github.com/sfxnz/Qwen3.8-Flash-Next-NVFP4-vLLM-2x-DGX-Spark) | 2x Spark, TP=2 | vLLM | NVFP4 | Pending (T=0.7-1.0, Thinking On) | Decode pending Non-Greedy Prose (T=0.7-1.0, Thinking On) re-measurement | [upstream](https://huggingface.co/nvidia/Qwen3.8-Flash-Next-NVFP4) |
+| [Qwen3.8-Flash-Next (TensorFold)](https://github.com/sfxnz/Qwen3.8-Flash-Next-TensorFold-2x-DGX-Spark) | 2x Spark, TP=2 | TensorFold | MLX affine 4-bit | Pending (T=0.7-1.0, Thinking On) | Decode pending Non-Greedy Prose (T=0.7-1.0, Thinking On) re-measurement | upstream |
+| [Ornith-1.5-35B-A3B](https://github.com/sfxnz/Ornith-1.5-35B-A3B-NVFP4-DGX-Spark) | 1x Spark | vLLM | NVFP4 | Pending (T=0.7-1.0, Thinking On) | Decode pending Non-Greedy Prose (T=0.7-1.0, Thinking On) re-measurement | [upstream](https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-NVFP4) |
 
 </details>
 

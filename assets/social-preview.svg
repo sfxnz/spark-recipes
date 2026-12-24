@@ -67,24 +67,24 @@
   <g transform="translate(64, 392)">
     <rect width="368" height="136" rx="12" fill="#141824" fill-opacity="0.92" stroke="#3f3f46" stroke-width="1"/>
     <rect x="0" y="0" width="4" height="136" rx="2" fill="#818cf8"/>
-    <text x="24" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="38" font-weight="700" fill="#f8fafc">58.6 tok/s</text>
-    <text x="24" y="102" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14.5" fill="#a8a29e">C1 Prose (763B) // TP=2</text>
+    <text x="24" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="38" font-weight="700" fill="#f8fafc">5,000 tok/s</text>
+    <text x="24" y="102" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14.5" fill="#a8a29e">64K Cold Prefill // TP=2</text>
   </g>
 
   <!-- Card 2 -->
   <g transform="translate(456, 392)">
     <rect width="368" height="136" rx="12" fill="#141824" fill-opacity="0.92" stroke="#3f3f46" stroke-width="1"/>
     <rect x="0" y="0" width="4" height="136" rx="2" fill="#d6c7b2"/>
-    <text x="24" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="38" font-weight="700" fill="#f8fafc">5,000 tok/s</text>
-    <text x="24" y="102" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14.5" fill="#a8a29e">64K Prefill // Cold Prompt</text>
+    <text x="24" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="38" font-weight="700" fill="#f8fafc">50.7 s</text>
+    <text x="24" y="102" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14.5" fill="#a8a29e">Cold Boot // Full Warmup</text>
   </g>
 
   <!-- Card 3 -->
   <g transform="translate(848, 392)">
     <rect width="368" height="136" rx="12" fill="#141824" fill-opacity="0.92" stroke="#3f3f46" stroke-width="1"/>
     <rect x="0" y="0" width="4" height="136" rx="2" fill="#a5b4fc"/>
-    <text x="24" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="38" font-weight="700" fill="#f8fafc">50.7 s</text>
-    <text x="24" y="102" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14.5" fill="#a8a29e">Cold Boot // Full Warmup</text>
+    <text x="24" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="38" font-weight="700" fill="#f8fafc">3.5 GiB</text>
+    <text x="24" y="102" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14.5" fill="#a8a29e">4x500K Packed KV // swap=0</text>
   </g>
 
   <!-- Crisp footer bar -->

@@ -3,7 +3,7 @@
   "title": "spark-recipes",
   "hero": {
     "image": "assets/hero-obsidian-r48.svg",
-    "alt": "DeepSeek V4.1-Flash 1214, Round 48: 58.6 tok/s C1 prose, 5,000 tok/s 64K cold prefill, 50.7 s cold startup on 2x NVIDIA DGX Spark"
+    "alt": "DeepSeek V4.1-Flash 1214, Round 48: 5,000 tok/s 64K cold prefill, 50.7 s cold startup, 3.5 GiB 4x500K packed KV on 2x NVIDIA DGX Spark"
   },
   "tagline": "One-command recipes for frontier open-weight models on 1x and 2x NVIDIA DGX Spark (GB10).",
   "summary": "Clone a repo and run `./run.sh` to serve. Every recipe pins its container image and weight revision, rejects settings measured to fail on GB10 unified memory, and publishes raw benchmark receipts.",
@@ -18,7 +18,7 @@
       "model": "DeepSeek-V4.1-Flash-1214",
       "repo": "https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark",
       "engine_quant": "vLLM + vllm-exl3, 2.780 bpw per-expert mixed-K MCG EXL3",
-      "highlights": "**58.61 tok/s** C1 prose median (61.95 peak), **5,000 tok/s** 64K cold prefill, **50.7 s** cold boot, 4x500K packed KV",
+      "highlights": "**5,000 tok/s** 64K cold prefill, **50.70 s** cold boot, **3.50-3.75 GiB** 4x500K packed KV, 70/70 gateway + 4/4 65K needle PASS",
       "weights_label": "sfxnz/DeepSeek-V4.1-Flash-1214-EXL3",
       "weights_url": "https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3"
     },
@@ -27,7 +27,7 @@
       "model": "GLM-5.3-Flash EXL3 4bpw",
       "repo": "https://github.com/sfxnz/GLM-5.3-Flash-EXL3-4bpw-TensorFold-2x-DGX-Spark",
       "engine_quant": "TensorFold (patched), 4.00 bpw MCG EXL3",
-      "highlights": "**40.30 tok/s** strict T=1.0 prose, MIT / Apache-2.0 stack",
+      "highlights": "**37.9 s** cold startup, MIT / Apache-2.0 stack",
       "weights_label": "sfxnz/GLM-5.3-Flash-EXL3-4bpw",
       "weights_url": "https://huggingface.co/sfxnz/GLM-5.3-Flash-EXL3-4bpw"
     },
@@ -36,7 +36,7 @@
       "model": "Qwen4-35B-A3B-FP8",
       "repo": "https://github.com/sfxnz/Qwen4-35B-A3B-FP8-vLLM-DGX-Spark",
       "engine_quant": "vLLM, FP8 + native MTP k=1",
-      "highlights": "**66.63 tok/s** Apache-2.0 default, 4.04M+ FP8 KV, 1M context",
+      "highlights": "**6,109 tok/s** 64K cold prefill, **46.08 s** cold boot, 4.04M+ FP8 KV, 1M context, Apache-2.0 default",
       "weights_label": "Qwen/Qwen4-35B-A3B-FP8",
       "weights_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8"
     },
@@ -45,7 +45,7 @@
       "model": "Inkling-2-Mini",
       "repo": "https://github.com/sfxnz/Inkling-2-Mini-TensorFold-DGX-Spark",
       "engine_quant": "TensorFold (patched), NVFP4/MXFP8 + DFlash2",
-      "highlights": "**56.95 tok/s** greedy prose (54.48 sampled), 4.73M KV, **17.05 s** cold boot",
+      "highlights": "**3,024 tok/s** 16K cold prefill, **4.73M KV**, **17.05 s** cold boot",
       "weights_label": "thinkingmachines/Inkling-2-Mini",
       "weights_url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini"
     }
@@ -59,24 +59,6 @@
     "current_col": "Round 48 default",
     "rows": [
       {
-        "metric": "C1 canonical prose (`:8000`, 5-run median / peak)",
-        "baseline": "49.28 tok/s",
-        "current": "**58.61 / 61.95 tok/s**",
-        "delta": "+18.9% / +25.7%"
-      },
-      {
-        "metric": "C1 prose_long / code / structured",
-        "baseline": "41.63 / 67.19 / 122.22 tok/s",
-        "current": "**48.67 / 75.95 / 132.43 tok/s**",
-        "delta": "+16.9% / +13.0% / +8.4%"
-      },
-      {
-        "metric": "C4 code / structured aggregate",
-        "baseline": "135.60 / 288.71 tok/s",
-        "current": "**162.43 / 295.49 tok/s**",
-        "delta": "+19.8% / +2.3%"
-      },
-      {
         "metric": "Cold prefill 4K / 16K / 64K (`pp_novel`)",
         "baseline": "2,711.1 / 3,721.0 / 4,272.8 tok/s",
         "current": "**2,951.2 / 4,398.4 / 4,999.5 tok/s**",
@@ -87,12 +69,6 @@
         "baseline": "N/A",
         "current": "**4,960.8 tok/s**",
         "delta": "N/A"
-      },
-      {
-        "metric": "Decode at 64K context",
-        "baseline": "51.4 tok/s",
-        "current": "**58.7 tok/s**",
-        "delta": "+14.2%"
       },
       {
         "metric": "Cold startup (full warmup incl. vision)",
@@ -111,6 +87,12 @@
         "baseline": "138-170 ms",
         "current": "172.5 ms median",
         "delta": "parity"
+      },
+      {
+        "metric": "C1 prose decode (Non-Greedy, T=0.7-1.0, Thinking On)",
+        "baseline": "Pending (T=0.7-1.0, Thinking On)",
+        "current": "Pending (T=0.7-1.0, Thinking On)",
+        "delta": "TBD"
       }
     ],
     "summary": "Key `sm_121a` wins: native MXFP6 dense GEMV on all target dense layers and `lm_head` plus MXFP4 on the DSpark draft; a zero-split-K CUDA warp router GEMV (1.06 ms vs 2.84 ms Triton for `M<=8`); cuDNN `M=2048` subtiling for long prefills; TP-symmetric SWA FP8 AllGather that halves RoCE payload across 26 SWA layers; hybrid `gu64+gu128` MoE prefill with MLA fast mode; and UMA-safe post-load KV preallocation.",
@@ -124,13 +106,13 @@
       "hardware": "2x Spark, TP=2",
       "engine": "vLLM + vllm-exl3",
       "quant": "2.780 bpw per-expert mixed-K MCG EXL3",
-      "c1_decode": "58.61 tok/s C1 canonical prose (5-run median, 61.95 peak)",
+      "c1_decode": "Pending (T=0.7-1.0, Thinking On)",
       "prefill": "4,999.5 tok/s (64K cold)",
       "startup": "50.70 s",
       "weights_url": "https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3",
       "weights_label": "HF",
       "license_summary": "MIT scripts/weights, Apache-2.0 vLLM, AGPL-3.0-only vllm-exl3",
-      "protocol_note": "Canonical C1 prose (:8000 gateway, 5-run median) + pp_novel cold prefill"
+      "protocol_note": "Decode pending Non-Greedy Prose (T=0.7-1.0, Thinking On) re-measurement"
     },
     {
       "tier": "recommended",
@@ -139,13 +121,13 @@
       "hardware": "2x Spark, TP=2",
       "engine": "TensorFold (patched)",
       "quant": "4.00 bpw MCG EXL3",
-      "c1_decode": "40.30 tok/s prose (strict T=1.0)",
+      "c1_decode": "Pending (T=0.7-1.0, Thinking On)",
       "prefill": "See repo",
-      "startup": "See repo",
+      "startup": "37.9 s",
       "weights_url": "https://huggingface.co/sfxnz/GLM-5.3-Flash-EXL3-4bpw",
       "weights_label": "HF",
       "license_summary": "MIT / Apache-2.0 only",
-      "protocol_note": "Strict T=1.0 non-greedy prose"
+      "protocol_note": "Decode pending Non-Greedy Prose (T=0.7-1.0, Thinking On) re-measurement"
     },
     {
       "tier": "recommended",
@@ -154,13 +136,13 @@
       "hardware": "1x Spark",
       "engine": "vLLM",
       "quant": "FP8",
-      "c1_decode": "66.63 tok/s greedy prose (native MTP k=1)",
+      "c1_decode": "Pending (T=0.7-1.0, Thinking On)",
       "prefill": "6,108.9 tok/s (64K cold)",
       "startup": "46.08 s",
       "weights_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8",
       "weights_label": "upstream",
       "license_summary": "Apache-2.0 / MIT",
-      "protocol_note": "Apache-2.0 native MTP k=1 default, 4.04M+ FP8 KV, 1M context"
+      "protocol_note": "Decode pending Non-Greedy Prose (T=0.7-1.0, Thinking On) re-measurement"
     },
     {
       "tier": "recommended",
@@ -169,13 +151,13 @@
       "hardware": "1x Spark",
       "engine": "TensorFold (patched)",
       "quant": "NVFP4/MXFP8 + DFlash2",
-      "c1_decode": "56.95 tok/s greedy prose (54.48 sampled)",
+      "c1_decode": "Pending (T=0.7-1.0, Thinking On)",
       "prefill": "3,024.4 tok/s (16K cold)",
       "startup": "17.05 s",
       "weights_url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
       "weights_label": "upstream",
       "license_summary": "Apache-2.0 / MIT (+ upstream AUP)",
-      "protocol_note": "Greedy and sampled prose, 4.73M shared paged FP8 KV"
+      "protocol_note": "Decode pending Non-Greedy Prose (T=0.7-1.0, Thinking On) re-measurement"
     },
     {
       "tier": "active",
@@ -184,13 +166,13 @@
       "hardware": "2x Spark, TP=2",
       "engine": "vLLM",
       "quant": "NVFP4",
-      "c1_decode": "30.04 tok/s prose",
+      "c1_decode": "Pending (T=0.7-1.0, Thinking On)",
       "prefill": "See repo",
       "startup": "See repo",
       "weights_url": "https://huggingface.co/nvidia/GLM-5.3-Flash-NVFP4",
       "weights_label": "nvidia",
       "license_summary": "Apache-2.0 vLLM + NVIDIA model license",
-      "protocol_note": "Official NVIDIA NVFP4 checkpoint on vLLM TP=2"
+      "protocol_note": "Decode pending Non-Greedy Prose (T=0.7-1.0, Thinking On) re-measurement"
     },
     {
       "tier": "active",
@@ -199,13 +181,13 @@
       "hardware": "1x Spark",
       "engine": "vLLM (stock)",
       "quant": "NVFP4",
-      "c1_decode": "~93 tok/s (c=1 median decode bench)",
+      "c1_decode": "Pending (T=0.7-1.0, Thinking On)",
       "prefill": "See repo",
       "startup": "See repo",
       "weights_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
       "weights_label": "upstream",
       "license_summary": "NVIDIA Open Model License",
-      "protocol_note": "c=1 median decode benchmark"
+      "protocol_note": "Decode pending Non-Greedy Prose (T=0.7-1.0, Thinking On) re-measurement"
     },
     {
       "tier": "active",
@@ -214,13 +196,13 @@
       "hardware": "1x Spark",
       "engine": "vLLM",
       "quant": "NVFP4",
-      "c1_decode": "48 tok/s per user, 1 user (`vllm bench serve`)",
+      "c1_decode": "Pending (T=0.7-1.0, Thinking On)",
       "prefill": "See repo",
       "startup": "See repo",
       "weights_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4",
       "weights_label": "upstream",
       "license_summary": "NVIDIA Open Model License",
-      "protocol_note": "Single-user `vllm bench serve`"
+      "protocol_note": "Decode pending Non-Greedy Prose (T=0.7-1.0, Thinking On) re-measurement"
     },
     {
       "tier": "archive",
@@ -229,13 +211,13 @@
       "hardware": "2x Spark, TP=2",
       "engine": "vLLM + vllm-exl3",
       "quant": "2.70 bpw mixed-K MCG EXL3",
-      "c1_decode": "53.9 tok/s greedy prose",
+      "c1_decode": "Pending (T=0.7-1.0, Thinking On)",
       "prefill": "4,498.5 tok/s (64K cold)",
       "startup": "66.03 s",
       "weights_url": "https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3",
       "weights_label": "HF",
       "license_summary": "MIT scripts/weights, Apache-2.0 vLLM, AGPL-3.0-only vllm-exl3",
-      "protocol_note": "Superseded by DeepSeek-V4.1-Flash-1214"
+      "protocol_note": "Decode pending Non-Greedy Prose (T=0.7-1.0, Thinking On) re-measurement"
     },
     {
       "tier": "archive",
@@ -244,13 +226,13 @@
       "hardware": "2x Spark, TP=2",
       "engine": "vLLM + vllm-exl3",
       "quant": "2.0 bpw MCG EXL3 (Viterbi re-encode)",
-      "c1_decode": "43.73 tok/s prose_long",
+      "c1_decode": "Pending (T=0.7-1.0, Thinking On)",
       "prefill": "See repo",
       "startup": "See repo",
       "weights_url": "https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-EXL3",
       "weights_label": "HF",
       "license_summary": "MIT scripts/weights, Apache-2.0 vLLM, AGPL-3.0-only vllm-exl3",
-      "protocol_note": "Earlier 2.0 bpw pack; superseded by 1214 2.78 bpw"
+      "protocol_note": "Decode pending Non-Greedy Prose (T=0.7-1.0, Thinking On) re-measurement"
     },
     {
       "tier": "archive",
@@ -259,13 +241,13 @@
       "hardware": "2x Spark, TP=2",
       "engine": "TensorFold",
       "quant": "2.0 bpw MCG EXL3 (Viterbi re-encode)",
-      "c1_decode": "59.3 tok/s prose",
+      "c1_decode": "Pending (T=0.7-1.0, Thinking On)",
       "prefill": "See repo",
       "startup": "See repo",
       "weights_url": "https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-EXL3",
       "weights_label": "HF",
       "license_summary": "MIT / Apache-2.0",
-      "protocol_note": "Earlier 2.0 bpw checkpoint on TensorFold"
+      "protocol_note": "Decode pending Non-Greedy Prose (T=0.7-1.0, Thinking On) re-measurement"
     },
     {
       "tier": "archive",
@@ -274,13 +256,13 @@
       "hardware": "2x Spark, TP=2",
       "engine": "vLLM (B12X)",
       "quant": "MXFP4 experts, FP8 attention",
-      "c1_decode": "26.2 tok/s prose",
+      "c1_decode": "Pending (T=0.7-1.0, Thinking On)",
       "prefill": "See repo",
       "startup": "See repo",
       "weights_url": "",
       "weights_label": "upstream",
       "license_summary": "Upstream model license + Apache-2.0 vLLM",
-      "protocol_note": "Archived experimental vision checkpoint"
+      "protocol_note": "Decode pending Non-Greedy Prose (T=0.7-1.0, Thinking On) re-measurement"
     },
     {
       "tier": "archive",
@@ -289,13 +271,13 @@
       "hardware": "2x Spark, TP=2",
       "engine": "vLLM",
       "quant": "NVFP4",
-      "c1_decode": "56.9 tok/s prose",
+      "c1_decode": "Pending (T=0.7-1.0, Thinking On)",
       "prefill": "See repo",
       "startup": "See repo",
       "weights_url": "https://huggingface.co/nvidia/Qwen3.8-Flash-Next-NVFP4",
       "weights_label": "upstream",
       "license_summary": "Apache-2.0",
-      "protocol_note": "Older Qwen3.8 checkpoint"
+      "protocol_note": "Decode pending Non-Greedy Prose (T=0.7-1.0, Thinking On) re-measurement"
     },
     {
       "tier": "archive",
@@ -304,13 +286,13 @@
       "hardware": "2x Spark, TP=2",
       "engine": "TensorFold",
       "quant": "MLX affine 4-bit",
-      "c1_decode": "69.6 tok/s prose",
+      "c1_decode": "Pending (T=0.7-1.0, Thinking On)",
       "prefill": "See repo",
       "startup": "See repo",
       "weights_url": "",
       "weights_label": "upstream",
       "license_summary": "Apache-2.0 / MIT",
-      "protocol_note": "Older Qwen3.8 checkpoint"
+      "protocol_note": "Decode pending Non-Greedy Prose (T=0.7-1.0, Thinking On) re-measurement"
     },
     {
       "tier": "archive",
@@ -319,13 +301,13 @@
       "hardware": "1x Spark",
       "engine": "vLLM",
       "quant": "NVFP4",
-      "c1_decode": "N/A (`vllm bench serve` tables only)",
+      "c1_decode": "Pending (T=0.7-1.0, Thinking On)",
       "prefill": "See repo",
       "startup": "See repo",
       "weights_url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-NVFP4",
       "weights_label": "upstream",
       "license_summary": "Upstream model license + Apache-2.0 vLLM",
-      "protocol_note": "Archived 1x Spark drop (`vllm bench serve` tables only)"
+      "protocol_note": "Decode pending Non-Greedy Prose (T=0.7-1.0, Thinking On) re-measurement"
     }
   ]
 }

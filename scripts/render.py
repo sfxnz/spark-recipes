@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -37,28 +38,80 @@ def format_weights(label: str, url: str) -> str:
     return label
 
 
-def validate_decode_protocol(entry: dict, idx: int) -> list[str]:
-    """Enforce positive Non-Greedy Prose (T=0.7-1.0, thinking=true, domain=prose) metadata when present."""
-    errs: list[str] = []
-    proto = entry.get("decode_protocol")
+PENDING_DECODE_VALUES = {
+    "Pending (T=0.7-1.0, Thinking On)",
+    "N/A",
+}
+
+DECODE_CLAIM_KEYWORD_RE = re.compile(
+    r"\b(?:greedy|decode|prose(?:_long)?|code|struct\w*|c1|c4)\b",
+    re.IGNORECASE,
+)
+TOK_S_RE = re.compile(r"tok/s", re.IGNORECASE)
+PREFILL_RE = re.compile(r"\bprefill\b", re.IGNORECASE)
+
+
+def _validate_protocol_object(proto: object, label: str) -> list[str]:
+    """Verify positive Non-Greedy Prose (0.7 <= T <= 1.0, thinking=true, domain='prose') metadata."""
     if proto is None:
-        return errs
+        return [
+            f"{label} contains a decode speed claim without required decode_protocol "
+            "(require 0.7 <= temperature <= 1.0, thinking=true, domain='prose')"
+        ]
     if not isinstance(proto, dict):
-        return [f"all_recipes[{idx}].decode_protocol must be an object"]
+        return [f"{label}.decode_protocol must be an object"]
+    errs: list[str] = []
     temp = proto.get("temperature")
     if isinstance(temp, bool) or not isinstance(temp, (int, float)) or not (0.7 <= float(temp) <= 1.0):
         errs.append(
-            f"all_recipes[{idx}].decode_protocol.temperature={temp!r} violates public decode rule (require 0.7 <= T <= 1.0)"
+            f"{label}.decode_protocol.temperature={temp!r} violates public decode rule (require 0.7 <= T <= 1.0)"
         )
     if proto.get("thinking") is not True:
         errs.append(
-            f"all_recipes[{idx}].decode_protocol.thinking={proto.get('thinking')!r} violates public decode rule (require true)"
+            f"{label}.decode_protocol.thinking={proto.get('thinking')!r} violates public decode rule (require true)"
         )
     if proto.get("domain") != "prose":
         errs.append(
-            f"all_recipes[{idx}].decode_protocol.domain={proto.get('domain')!r} violates public decode rule (require 'prose')"
+            f"{label}.decode_protocol.domain={proto.get('domain')!r} violates public decode rule (require 'prose')"
         )
     return errs
+
+
+def _has_numeric_c1_decode_claim(value: object) -> bool:
+    if not isinstance(value, str):
+        return True
+    stripped = value.strip()
+    if stripped in PENDING_DECODE_VALUES:
+        return False
+    if stripped.startswith("N/A") and not TOK_S_RE.search(stripped) and not re.search(r"\d", stripped):
+        return False
+    return bool(re.search(r"\d", stripped) or TOK_S_RE.search(stripped))
+
+
+def _has_decode_speed_claim(text: object) -> bool:
+    """Return True if text contains a decode tok/s claim (or any non-prefill tok/s claim)."""
+    if not isinstance(text, str) or not TOK_S_RE.search(text):
+        return False
+    if DECODE_CLAIM_KEYWORD_RE.search(text):
+        return True
+    for match in TOK_S_RE.finditer(text):
+        window_start = max(0, match.start() - 48)
+        window_end = min(len(text), match.end() + 48)
+        if not PREFILL_RE.search(text[window_start:window_end]):
+            return True
+    return False
+
+
+def validate_decode_protocol(entry: dict, idx: int) -> list[str]:
+    """Fail-closed enforcement of Non-Greedy Prose (T=0.7-1.0, thinking=true, domain=prose) metadata."""
+    label = f"all_recipes[{idx}]"
+    proto = entry.get("decode_protocol")
+    has_claim = _has_numeric_c1_decode_claim(entry.get("c1_decode"))
+    if has_claim:
+        return _validate_protocol_object(proto, label)
+    if proto is not None:
+        return _validate_protocol_object(proto, label)
+    return []
 
 
 def validate_catalog(data: dict) -> list[str]:
@@ -66,6 +119,40 @@ def validate_catalog(data: dict) -> list[str]:
     for key in ("hero", "tagline", "summary", "quick_start", "recommended", "latest_breakthrough", "all_recipes"):
         if key not in data:
             errors.append(f"catalog.json missing required top-level key: {key}")
+
+    hero = data.get("hero")
+    if isinstance(hero, dict) and _has_decode_speed_claim(hero.get("alt")):
+        errors.extend(_validate_protocol_object(hero.get("decode_protocol"), "hero.alt"))
+
+    recommended = data.get("recommended", [])
+    if isinstance(recommended, list):
+        for idx, item in enumerate(recommended):
+            if isinstance(item, dict) and _has_decode_speed_claim(item.get("highlights")):
+                errors.extend(
+                    _validate_protocol_object(item.get("decode_protocol"), f"recommended[{idx}].highlights")
+                )
+
+    lb = data.get("latest_breakthrough")
+    if isinstance(lb, dict):
+        if _has_decode_speed_claim(lb.get("intro")):
+            errors.extend(_validate_protocol_object(lb.get("decode_protocol"), "latest_breakthrough.intro"))
+        if _has_decode_speed_claim(lb.get("summary")):
+            errors.extend(_validate_protocol_object(lb.get("decode_protocol"), "latest_breakthrough.summary"))
+        rows = lb.get("rows", [])
+        if isinstance(rows, list):
+            for idx, row in enumerate(rows):
+                if not isinstance(row, dict):
+                    continue
+                metric = str(row.get("metric", ""))
+                current = str(row.get("current", ""))
+                baseline = str(row.get("baseline", ""))
+                has_tok_s = bool(TOK_S_RE.search(current) or TOK_S_RE.search(baseline))
+                if has_tok_s and DECODE_CLAIM_KEYWORD_RE.search(metric):
+                    errors.extend(
+                        _validate_protocol_object(
+                            row.get("decode_protocol"), f"latest_breakthrough.rows[{idx}] ({metric})"
+                        )
+                    )
 
     recipes = data.get("all_recipes", [])
     if not isinstance(recipes, list) or not recipes:
@@ -173,7 +260,7 @@ def render_readme(data: dict) -> str:
     lines.extend(
         [
             "",
-            "C1 decode is the single-stream prose figure published in each recipe README. Harnesses differ across older drops; check each repo before comparing rows directly.",
+            "C1 decode requires verified Non-Greedy Prose (T=0.7-1.0, Thinking On) receipts; entries without verified receipts are marked Pending until re-measured.",
             "",
             "<details>",
             f"<summary>Older checkpoints and archived drops ({len(archive_recipes)} recipes)</summary>",
@@ -263,6 +350,7 @@ def main() -> int:
         CATALOG_PATH,
         README_PATH,
         ROOT / "scripts" / "render.py",
+        ROOT / "assets" / "hero-obsidian-r48.svg",
         ROOT / "assets" / "social-preview.svg",
         ROOT / ".github" / "workflows" / "check.yml",
     ]

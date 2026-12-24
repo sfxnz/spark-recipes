@@ -53,7 +53,7 @@
 
   <!-- Accent badge pill -->
   <g>
-    <rect x="76" y="118" width="218" height="30" rx="4" fill="#1C1917"/>
+    <rect x="76" y="118" width="268" height="30" rx="4" fill="#1C1917"/>
     <circle cx="94" cy="133" r="4" fill="#EA580C"/>
     <text x="108" y="138" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="600" letter-spacing="1.4" fill="#F4F1EA">FRONTIER SERVING CATALOG</text>
   </g>

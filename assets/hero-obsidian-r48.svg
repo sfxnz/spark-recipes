@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 380" width="1280" height="380" role="img" aria-label="spark-recipes - One-command local LLM recipes for 1x and 2x NVIDIA DGX Spark (GB10)">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0d12"/>
+      <stop offset="55%" stop-color="#111521"/>
+      <stop offset="100%" stop-color="#171422"/>
+    </linearGradient>
+    <radialGradient id="glowIndigo" cx="82%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#4f46e5" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0b0d12" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowStone" cx="18%" cy="88%" r="42%">
+      <stop offset="0%" stop-color="#d6c7b2" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#0b0d12" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="waveA" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#818cf8" stop-opacity="0.0"/>
+      <stop offset="35%" stop-color="#818cf8" stop-opacity="0.45"/>
+      <stop offset="75%" stop-color="#d6c7b2" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#d6c7b2" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="waveB" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.0"/>
+      <stop offset="40%" stop-color="#6366f1" stop-opacity="0.28"/>
+      <stop offset="85%" stop-color="#a5b4fc" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#a5b4fc" stop-opacity="0.0"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e7e5e4" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Base canvas -->
+  <rect width="1280" height="380" rx="16" fill="url(#bg)"/>
+  <rect width="1280" height="380" rx="16" fill="url(#grid)"/>
+  <rect width="1280" height="380" rx="16" fill="url(#glowIndigo)"/>
+  <rect width="1280" height="380" rx="16" fill="url(#glowStone)"/>
+
+  <!-- Geometric telemetry waves -->
+  <path d="M 0 300 C 210 258, 360 342, 590 264 C 810 188, 990 128, 1280 164" fill="none" stroke="url(#waveA)" stroke-width="2.2"/>
+  <path d="M 0 324 C 240 292, 410 358, 640 286 C 860 218, 1030 162, 1280 202" fill="none" stroke="url(#waveB)" stroke-width="1.5"/>
+  <path d="M 0 348 C 260 320, 460 370, 700 312 C 910 260, 1090 212, 1280 242" fill="none" stroke="url(#waveB)" stroke-width="1" stroke-opacity="0.65"/>
+
+  <!-- Top-right hardware terminal card -->
+  <g stroke="#a5b4fc" stroke-opacity="0.22" fill="none">
+    <rect x="910" y="40" width="306" height="106" rx="10" stroke-width="1"/>
+    <line x1="910" y1="72" x2="1216" y2="72" stroke-width="1"/>
+    <circle cx="928" cy="56" r="3.5" fill="#818cf8" fill-opacity="0.85" stroke="none"/>
+    <circle cx="942" cy="56" r="3.5" fill="#d6c7b2" fill-opacity="0.65" stroke="none"/>
+    <circle cx="956" cy="56" r="3.5" fill="#52525b" fill-opacity="0.7" stroke="none"/>
+  </g>
+  <text x="974" y="60" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#a8a29e" letter-spacing="0.6">BLACKWELL SM_121A // ./run.sh</text>
+  <text x="928" y="98" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" fill="#e7e5e4">1x &amp; 2x NVIDIA DGX Spark (GB10)</text>
+  <text x="928" y="120" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" fill="#a5b4fc">EXL3 + vLLM + TensorFold</text>
+
+  <!-- Brand eyebrow pill -->
+  <rect x="64" y="46" width="276" height="26" rx="13" fill="#1e1b4b" stroke="#6366f1" stroke-opacity="0.55" stroke-width="1"/>
+  <text x="202" y="63" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#c7d2fe" letter-spacing="1.1">VERIFIED CATALOG // ROUND 48</text>
+
+  <!-- Title & subtitle -->
+  <text x="64" y="140" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="64" font-weight="800" fill="#f5f5f4" letter-spacing="-1.5">spark-recipes</text>
+  <text x="64" y="182" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="500" fill="#d6d3d1">One-command local LLM recipes for 1x &amp; 2x NVIDIA DGX Spark (GB10)</text>
+
+  <!-- 4 crisp metric cards -->
+  <!-- Card 1 -->
+  <g transform="translate(64, 232)">
+    <rect width="273" height="96" rx="12" fill="#141824" fill-opacity="0.92" stroke="#3f3f46" stroke-width="1"/>
+    <rect x="0" y="0" width="4" height="96" rx="2" fill="#818cf8"/>
+    <text x="20" y="42" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#f5f5f4">58.61 tok/s</text>
+    <text x="20" y="72" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" fill="#a8a29e">763B C1 Prose // TP=2</text>
+  </g>
+
+  <!-- Card 2 -->
+  <g transform="translate(357, 232)">
+    <rect width="273" height="96" rx="12" fill="#141824" fill-opacity="0.92" stroke="#3f3f46" stroke-width="1"/>
+    <rect x="0" y="0" width="4" height="96" rx="2" fill="#d6c7b2"/>
+    <text x="20" y="42" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#f5f5f4">5,000 tok/s</text>
+    <text x="20" y="72" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" fill="#a8a29e">64K Prefill // Cold Prompt</text>
+  </g>
+
+  <!-- Card 3 -->
+  <g transform="translate(650, 232)">
+    <rect width="273" height="96" rx="12" fill="#141824" fill-opacity="0.92" stroke="#3f3f46" stroke-width="1"/>
+    <rect x="0" y="0" width="4" height="96" rx="2" fill="#a5b4fc"/>
+    <text x="20" y="42" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#f5f5f4">50.7 s</text>
+    <text x="20" y="72" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" fill="#a8a29e">Cold Boot // Full Warmup</text>
+  </g>
+
+  <!-- Card 4 -->
+  <g transform="translate(943, 232)">
+    <rect width="273" height="96" rx="12" fill="#141824" fill-opacity="0.92" stroke="#3f3f46" stroke-width="1"/>
+    <rect x="0" y="0" width="4" height="96" rx="2" fill="#818cf8"/>
+    <text x="20" y="42" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#f5f5f4">14 Recipes</text>
+    <text x="20" y="72" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" fill="#a8a29e">Audited &amp; Pinned</text>
+  </g>
+
+  <!-- Outer border -->
+  <rect x="0.5" y="0.5" width="1279" height="379" rx="15.5" fill="none" stroke="#e7e5e4" stroke-opacity="0.1" stroke-width="1"/>
+</svg>

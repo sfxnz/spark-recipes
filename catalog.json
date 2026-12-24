@@ -2,7 +2,7 @@
   "schema_version": 1,
   "title": "spark-recipes",
   "hero": {
-    "image": "assets/spec-card-stone-r48.svg",
+    "image": "assets/hero-obsidian-r48.svg",
     "alt": "DeepSeek V4.1-Flash 1214, Round 48: 58.6 tok/s C1 prose, 5,000 tok/s 64K cold prefill, 50.7 s cold startup on 2x NVIDIA DGX Spark"
   },
   "tagline": "One-command recipes for frontier open-weight models on 1x and 2x NVIDIA DGX Spark (GB10).",

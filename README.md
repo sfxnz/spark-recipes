@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/spec-card-stone-r48.svg" alt="DeepSeek V4.1-Flash 1214, Round 48: 58.6 tok/s C1 prose, 5,000 tok/s 64K cold prefill, 50.7 s cold startup on 2x NVIDIA DGX Spark" width="100%">
+  <img src="assets/hero-obsidian-r48.svg" alt="DeepSeek V4.1-Flash 1214, Round 48: 58.6 tok/s C1 prose, 5,000 tok/s 64K cold prefill, 50.7 s cold startup on 2x NVIDIA DGX Spark" width="100%">
 </p>
 
 <p align="center">

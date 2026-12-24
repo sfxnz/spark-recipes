@@ -1,96 +1,94 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="spark-recipes: One-command frontier LLM recipes for 1x and 2x NVIDIA DGX Spark (GB10)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="spark-recipes - One-command frontier LLM recipes for 1x and 2x NVIDIA DGX Spark (GB10)">
   <defs>
-    <filter id="grain" x="0" y="0" width="1280" height="640" filterUnits="userSpaceOnUse">
-      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="11" stitchTiles="stitch"/>
-      <feColorMatrix type="saturate" values="0"/>
-      <feComponentTransfer>
-        <feFuncA type="linear" slope="0.032"/>
-      </feComponentTransfer>
-    </filter>
-    <pattern id="blackwell-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#D6D3CD" stroke-width="0.8"/>
-    </pattern>
-    <linearGradient id="grid-fade" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#F4F1EA" stop-opacity="1"/>
-      <stop offset="45%" stop-color="#F4F1EA" stop-opacity="0.72"/>
-      <stop offset="100%" stop-color="#F4F1EA" stop-opacity="0"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0d12"/>
+      <stop offset="55%" stop-color="#111521"/>
+      <stop offset="100%" stop-color="#171422"/>
     </linearGradient>
+    <radialGradient id="glowIndigo" cx="82%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#4f46e5" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0b0d12" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowStone" cx="18%" cy="88%" r="42%">
+      <stop offset="0%" stop-color="#d6c7b2" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#0b0d12" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="waveA" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#818cf8" stop-opacity="0.0"/>
+      <stop offset="35%" stop-color="#818cf8" stop-opacity="0.45"/>
+      <stop offset="75%" stop-color="#d6c7b2" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#d6c7b2" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="waveB" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.0"/>
+      <stop offset="40%" stop-color="#6366f1" stop-opacity="0.28"/>
+      <stop offset="85%" stop-color="#a5b4fc" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#a5b4fc" stop-opacity="0.0"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e7e5e4" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
   </defs>
 
-  <!-- Warm stone editorial canvas -->
-  <rect width="1280" height="640" fill="#F4F1EA"/>
+  <!-- Base canvas -->
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#grid)"/>
+  <rect width="1280" height="640" fill="url(#glowIndigo)"/>
+  <rect width="1280" height="640" fill="url(#glowStone)"/>
 
-  <!-- Geometric Blackwell SM121 matrix motif on right half -->
-  <g opacity="0.65">
-    <rect x="640" y="76" width="560" height="488" fill="url(#blackwell-grid)"/>
-    <rect x="640" y="76" width="560" height="488" fill="url(#grid-fade)"/>
-    <!-- Precision tensor tile blocks -->
-    <rect x="960" y="116" width="80" height="80" fill="#EAE5DC" stroke="#D6D3CD" stroke-width="1"/>
-    <rect x="1040" y="116" width="80" height="80" fill="none" stroke="#C7C2B8" stroke-width="1"/>
-    <rect x="1120" y="116" width="80" height="80" fill="#EAE5DC" stroke="#D6D3CD" stroke-width="1"/>
-    <rect x="1040" y="196" width="80" height="80" fill="#1C1917" fill-opacity="0.06" stroke="#C7C2B8" stroke-width="1"/>
-    <rect x="1120" y="196" width="80" height="80" fill="none" stroke="#D6D3CD" stroke-width="1"/>
-    <rect x="1040" y="276" width="80" height="80" fill="#EAE5DC" stroke="#D6D3CD" stroke-width="1"/>
-    <!-- Accent coordinate nodes -->
-    <circle cx="1040" cy="196" r="4.5" fill="#EA580C"/>
-    <circle cx="1120" cy="276" r="3" fill="#1C1917"/>
-    <circle cx="960" cy="196" r="3" fill="#78716C"/>
-    <line x1="1040" y1="196" x2="1120" y2="276" stroke="#EA580C" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <!-- Geometric telemetry waves -->
+  <path d="M 0 470 C 210 410, 360 520, 590 420 C 810 325, 990 230, 1280 280" fill="none" stroke="url(#waveA)" stroke-width="2.4"/>
+  <path d="M 0 505 C 240 455, 410 545, 640 455 C 860 365, 1030 280, 1280 330" fill="none" stroke="url(#waveB)" stroke-width="1.6"/>
+  <path d="M 0 540 C 260 495, 460 570, 700 490 C 910 415, 1090 345, 1280 385" fill="none" stroke="url(#waveB)" stroke-width="1.1" stroke-opacity="0.65"/>
+
+  <!-- Top-right hardware terminal card -->
+  <g stroke="#a5b4fc" stroke-opacity="0.22" fill="none">
+    <rect x="910" y="52" width="306" height="114" rx="10" stroke-width="1"/>
+    <line x1="910" y1="86" x2="1216" y2="86" stroke-width="1"/>
+    <circle cx="928" cy="69" r="3.5" fill="#818cf8" fill-opacity="0.85" stroke="none"/>
+    <circle cx="942" cy="69" r="3.5" fill="#d6c7b2" fill-opacity="0.65" stroke="none"/>
+    <circle cx="956" cy="69" r="3.5" fill="#52525b" fill-opacity="0.7" stroke="none"/>
+  </g>
+  <text x="974" y="73" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#a8a29e" letter-spacing="0.6">BLACKWELL SM_121A // 1x &amp; 2x</text>
+  <text x="928" y="114" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" fill="#e7e5e4">NVIDIA DGX Spark (GB10)</text>
+  <text x="928" y="140" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" fill="#a5b4fc">One Command: ./run.sh</text>
+
+  <!-- Brand eyebrow pill -->
+  <rect x="64" y="56" width="248" height="30" rx="15" fill="#1e1b4b" stroke="#6366f1" stroke-opacity="0.55" stroke-width="1"/>
+  <text x="188" y="75" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#c7d2fe" letter-spacing="1.2">FRONTIER SERVING CATALOG</text>
+
+  <!-- Title & subtitle -->
+  <text x="64" y="216" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="84" font-weight="800" fill="#f8fafc" letter-spacing="-2">spark-recipes</text>
+  <text x="64" y="268" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="24" font-weight="500" fill="#cbd5e1">One-command frontier LLM recipes for 1x &amp; 2x NVIDIA DGX Spark (GB10)</text>
+
+  <!-- 3 large left-accented dark obsidian metric cards -->
+  <!-- Card 1 -->
+  <g transform="translate(64, 392)">
+    <rect width="368" height="136" rx="12" fill="#141824" fill-opacity="0.92" stroke="#3f3f46" stroke-width="1"/>
+    <rect x="0" y="0" width="4" height="136" rx="2" fill="#818cf8"/>
+    <text x="24" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="38" font-weight="700" fill="#f8fafc">58.6 tok/s</text>
+    <text x="24" y="102" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14.5" fill="#a8a29e">C1 Prose (763B) // TP=2</text>
   </g>
 
-  <!-- Subtle paper grain -->
-  <rect width="1280" height="640" filter="url(#grain)" opacity="0.65"/>
-
-  <!-- Outer editorial frame lines -->
-  <line x1="76" y1="76" x2="1204" y2="76" stroke="#D6D3CD" stroke-width="1"/>
-  <line x1="76" y1="564" x2="1204" y2="564" stroke="#D6D3CD" stroke-width="1"/>
-
-  <!-- Top metadata bar -->
-  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14" letter-spacing="1.6" fill="#78716C">
-    <text x="76" y="56">@SFXNZ · 1x &amp; 2x NVIDIA DGX SPARK (GB10)</text>
-    <text x="1204" y="56" text-anchor="end">SM_121A · ONE COMMAND: ./run.sh</text>
+  <!-- Card 2 -->
+  <g transform="translate(456, 392)">
+    <rect width="368" height="136" rx="12" fill="#141824" fill-opacity="0.92" stroke="#3f3f46" stroke-width="1"/>
+    <rect x="0" y="0" width="4" height="136" rx="2" fill="#d6c7b2"/>
+    <text x="24" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="38" font-weight="700" fill="#f8fafc">5,000 tok/s</text>
+    <text x="24" y="102" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14.5" fill="#a8a29e">64K Prefill // Cold Prompt</text>
   </g>
 
-  <!-- Accent badge pill -->
-  <g>
-    <rect x="76" y="118" width="268" height="30" rx="4" fill="#1C1917"/>
-    <circle cx="94" cy="133" r="4" fill="#EA580C"/>
-    <text x="108" y="138" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="600" letter-spacing="1.4" fill="#F4F1EA">FRONTIER SERVING CATALOG</text>
+  <!-- Card 3 -->
+  <g transform="translate(848, 392)">
+    <rect width="368" height="136" rx="12" fill="#141824" fill-opacity="0.92" stroke="#3f3f46" stroke-width="1"/>
+    <rect x="0" y="0" width="4" height="136" rx="2" fill="#a5b4fc"/>
+    <text x="24" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="38" font-weight="700" fill="#f8fafc">50.7 s</text>
+    <text x="24" y="102" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14.5" fill="#a8a29e">Cold Boot // Full Warmup</text>
   </g>
 
-  <!-- Hero title and subtitle -->
-  <g font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif">
-    <text x="76" y="242" font-size="84" font-weight="700" letter-spacing="-3" fill="#1C1917">spark-recipes</text>
-    <text x="76" y="298" font-size="24" font-weight="400" fill="#57534E">One-command frontier LLM recipes for 1x &amp; 2x NVIDIA DGX Spark (GB10)</text>
-  </g>
-
-  <!-- Divider above metric pills -->
-  <line x1="76" y1="354" x2="1204" y2="354" stroke="#D6D3CD" stroke-width="1"/>
-
-  <!-- 3 Hero Metric Pills -->
-  <g>
-    <!-- Pill 1: 58.6 tok/s C1 Prose -->
-    <rect x="76" y="388" width="356" height="136" rx="10" fill="#FAF8F4" stroke="#D6D3CD" stroke-width="1.5"/>
-    <rect x="76" y="388" width="6" height="136" rx="3" fill="#EA580C"/>
-    <text x="106" y="458" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="48" font-weight="700" letter-spacing="-1.5" fill="#1C1917">58.6 tok/s</text>
-    <text x="106" y="494" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14" font-weight="600" letter-spacing="1.4" fill="#57534E">C1 PROSE · 763B MOE (TP=2)</text>
-
-    <!-- Pill 2: 5,000 tok/s 64K Prefill -->
-    <rect x="462" y="388" width="356" height="136" rx="10" fill="#FAF8F4" stroke="#D6D3CD" stroke-width="1.5"/>
-    <rect x="462" y="388" width="6" height="136" rx="3" fill="#1C1917"/>
-    <text x="492" y="458" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="48" font-weight="700" letter-spacing="-1.5" fill="#1C1917">5,000 tok/s</text>
-    <text x="492" y="494" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14" font-weight="600" letter-spacing="1.4" fill="#57534E">64K PREFILL · COLD PROMPT</text>
-
-    <!-- Pill 3: 50.7 s Cold Boot -->
-    <rect x="848" y="388" width="356" height="136" rx="10" fill="#FAF8F4" stroke="#D6D3CD" stroke-width="1.5"/>
-    <rect x="848" y="388" width="6" height="136" rx="3" fill="#1C1917"/>
-    <text x="878" y="458" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="48" font-weight="700" letter-spacing="-1.5" fill="#1C1917">50.7 s</text>
-    <text x="878" y="494" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14" font-weight="600" letter-spacing="1.4" fill="#57534E">COLD BOOT · FULL WARMUP</text>
-  </g>
-
-  <!-- Bottom footer bar -->
-  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14" letter-spacing="1.5" fill="#78716C">
-    <text x="76" y="600">PINNED IMAGES · AUDITED LICENSES · SPARKLINE VERIFIED</text>
-    <text x="1204" y="600" text-anchor="end" fill="#1C1917" font-weight="600">github.com/sfxnz/spark-recipes</text>
-  </g>
+  <!-- Crisp footer bar -->
+  <line x1="64" y1="568" x2="1216" y2="568" stroke="#e7e5e4" stroke-opacity="0.1" stroke-width="1"/>
+  <text x="64" y="602" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" fill="#a8a29e" letter-spacing="1.0">PINNED IMAGES · AUDITED LICENSES · SPARKLINE VERIFIED</text>
+  <text x="1216" y="602" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" fill="#c7d2fe" letter-spacing="0.4">github.com/sfxnz/spark-recipes</text>
 </svg>

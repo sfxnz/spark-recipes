@@ -3,7 +3,12 @@
   "title": "spark-recipes",
   "hero": {
     "image": "assets/hero-obsidian-r48.svg",
-    "alt": "DeepSeek V4.1-Flash 1214, Round 48: 5,000 tok/s 64K cold prefill, 50.7 s cold startup, 3.5 GiB 4x500K packed KV on 2x NVIDIA DGX Spark"
+    "alt": "DeepSeek V4.1-Flash 1214, Round 48: 39.6 tok/s C1 prose decode (T=0.8, Thinking On), 5,000 tok/s 64K cold prefill, 50.7 s cold startup, 3.5 GiB 4x500K packed KV on 2x NVIDIA DGX Spark",
+    "decode_protocol": {
+      "temperature": 0.8,
+      "thinking": true,
+      "domain": "prose"
+    }
   },
   "tagline": "One-command recipes for frontier open-weight models on 1x and 2x NVIDIA DGX Spark (GB10).",
   "summary": "Clone a repo and run `./run.sh` to serve. Every recipe pins its container image and weight revision, rejects settings measured to fail on GB10 unified memory, and publishes raw benchmark receipts.",
@@ -18,7 +23,12 @@
       "model": "DeepSeek-V4.1-Flash-1214",
       "repo": "https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark",
       "engine_quant": "vLLM + vllm-exl3, 2.780 bpw per-expert mixed-K MCG EXL3",
-      "highlights": "**5,000 tok/s** 64K cold prefill, **50.70 s** cold boot, **3.50-3.75 GiB** 4x500K packed KV, 70/70 gateway + 4/4 65K needle PASS",
+      "highlights": "**39.6 tok/s** C1 / **73.1 tok/s** C4 prose (T=0.8, Think On), **5,000 tok/s** 64K prefill, **50.7 s** cold boot",
+      "decode_protocol": {
+        "temperature": 0.8,
+        "thinking": true,
+        "domain": "prose"
+      },
       "weights_label": "sfxnz/DeepSeek-V4.1-Flash-1214-EXL3",
       "weights_url": "https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3"
     },
@@ -89,10 +99,26 @@
         "delta": "parity"
       },
       {
-        "metric": "C1 prose decode (Non-Greedy, T=0.7-1.0, Thinking On)",
-        "baseline": "Pending (T=0.7-1.0, Thinking On)",
-        "current": "Pending (T=0.7-1.0, Thinking On)",
-        "delta": "TBD"
+        "metric": "C1 Prose Decode (T=0.8, Thinking On)",
+        "baseline": "N/A",
+        "current": "**39.6 tok/s** (TTFT `317.8 ms`, `swap=0`, run `0my1qry287mk`)",
+        "delta": "Verified",
+        "decode_protocol": {
+          "temperature": 0.8,
+          "thinking": true,
+          "domain": "prose"
+        }
+      },
+      {
+        "metric": "C4 Aggregate Decode (T=0.8, Thinking On)",
+        "baseline": "N/A",
+        "current": "**73.1 tok/s** (`20.1 tok/s`/stream, `swap=0`, run `0my1qry287mk`)",
+        "delta": "Verified",
+        "decode_protocol": {
+          "temperature": 0.8,
+          "thinking": true,
+          "domain": "prose"
+        }
       }
     ],
     "summary": "Key `sm_121a` wins: native MXFP6 dense GEMV on all target dense layers and `lm_head` plus MXFP4 on the DSpark draft; a zero-split-K CUDA warp router GEMV (1.06 ms vs 2.84 ms Triton for `M<=8`); cuDNN `M=2048` subtiling for long prefills; TP-symmetric SWA FP8 AllGather that halves RoCE payload across 26 SWA layers; hybrid `gu64+gu128` MoE prefill with MLA fast mode; and UMA-safe post-load KV preallocation.",
@@ -106,13 +132,18 @@
       "hardware": "2x Spark, TP=2",
       "engine": "vLLM + vllm-exl3",
       "quant": "2.780 bpw per-expert mixed-K MCG EXL3",
-      "c1_decode": "Pending (T=0.7-1.0, Thinking On)",
+      "c1_decode": "39.6 tok/s C1 / 73.1 tok/s C4 (T=0.8, Thinking On, Sparkline)",
+      "decode_protocol": {
+        "temperature": 0.8,
+        "thinking": true,
+        "domain": "prose"
+      },
       "prefill": "4,999.5 tok/s (64K cold)",
       "startup": "50.70 s",
       "weights_url": "https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3",
       "weights_label": "HF",
       "license_summary": "MIT scripts/weights, Apache-2.0 vLLM, AGPL-3.0-only vllm-exl3",
-      "protocol_note": "Decode pending Non-Greedy Prose (T=0.7-1.0, Thinking On) re-measurement"
+      "protocol_note": "Verified Sparkline llm-decode (T=0.8, Thinking On, Prose, swap=0, run 0my1qry287mk)"
     },
     {
       "tier": "recommended",

@@ -2,16 +2,11 @@
   "schema_version": 1,
   "title": "spark-recipes",
   "hero": {
-    "image": "assets/hero-obsidian-r48.svg",
-    "alt": "DeepSeek V4.1-Flash 1214, Round 48: 39.6 tok/s C1 prose decode (T=0.8, Thinking On), 5,000 tok/s 64K cold prefill, 50.7 s cold startup, 3.5 GiB 4x500K packed KV on 2x NVIDIA DGX Spark",
-    "decode_protocol": {
-      "temperature": 0.8,
-      "thinking": true,
-      "domain": "prose"
-    }
+    "image": "assets/hero.svg",
+    "alt": "Spark Recipes by @sfxnz. One-command recipes for NVIDIA DGX Spark."
   },
-  "tagline": "One-command recipes for frontier open-weight models on 1x and 2x NVIDIA DGX Spark (GB10).",
-  "summary": "Clone a repo and run `./run.sh` to serve. Every recipe pins its container image and weight revision, rejects settings measured to fail on GB10 unified memory, and publishes raw benchmark receipts.",
+  "tagline": "Open weights. One-command recipes. Real numbers.",
+  "summary": "Choose a model for one or two NVIDIA DGX Sparks. Each recipe pins its container and weights. Use `./run.sh` to serve and `./stop.sh` to drain requests.",
   "quick_start": {
     "repo_url": "https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark",
     "repo_dir": "DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark",
@@ -64,7 +59,7 @@
     "title": "DeepSeek-V4.1-Flash-1214 (Round 48)",
     "repo_url": "https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark",
     "receipts_url": "https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark/blob/main/docs/ROUND48_BREAKTHROUGH.md",
-    "intro": "The Round 48 Blackwell `sm_121a` optimizations are now the default preset in the [1214 recipe](https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark). Same weight pack, same image tag `e23-1214`; the gains come from serving kernels and memory defaults. Receipts: [docs/ROUND48_BREAKTHROUGH.md](https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark/blob/main/docs/ROUND48_BREAKTHROUGH.md).",
+    "intro": "The [1214 recipe](https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark) uses the same weights and image tag (`e23-1214`) as the baseline. The changes are in the serving kernels and memory defaults. [Read the measurements](https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark/blob/main/docs/ROUND48_BREAKTHROUGH.md).",
     "baseline_col": "Stock `e23-1214`",
     "current_col": "Round 48 default",
     "rows": [

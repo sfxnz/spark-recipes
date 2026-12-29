@@ -4,6 +4,9 @@
 from __future__ import annotations
 
 import argparse
+import html
+import struct
+import xml.etree.ElementTree as ET
 import json
 import re
 import sys
@@ -183,31 +186,24 @@ def render_readme(data: dict) -> str:
     total_count = len(all_recipes)
 
     lines: list[str] = [
-        '<p align="center">',
-        f'  <img src="{hero["image"]}" alt="{hero["alt"]}" width="100%">',
-        "</p>",
-        "",
-        '<p align="center">',
-        '  <img src="https://img.shields.io/badge/Hardware-1x_%26_2x_DGX_Spark_GB10-1C1917?style=flat-square" alt="Hardware: 1x and 2x DGX Spark GB10">',
-        '  <a href="https://github.com/sfxnz/sparkline"><img src="https://img.shields.io/badge/Benchmarks-Sparkline-EA580C?style=flat-square" alt="Benchmarks: Sparkline"></a>',
-        '  <img src="https://img.shields.io/badge/License-Pinned_%26_Audited-57534E?style=flat-square" alt="License: Pinned and Audited">',
-        f'  <img src="https://img.shields.io/badge/Catalog-{total_count}_Verified_Recipes-1C1917?style=flat-square" alt="Catalog: {total_count} Verified Recipes">',
-        "</p>",
-        "",
-        f'# {data["title"]}',
+        f'<img src="{hero["image"]}" alt="{html.escape(hero["alt"], quote=True)}" width="100%">',
         "",
         f'**{data["tagline"]}**',
         "",
         data["summary"],
         "",
-        "## Pick Your Stack",
+        f'**[Check memory fit](https://huggingface.co/spaces/sfxnz/dgx-spark-fit-explorer)** · '
+        f'[{total_count} recipes](#recipe-catalog) · '
+        '[Weights](https://huggingface.co/sfxnz) · [Sparkline](https://github.com/sfxnz/sparkline)',
+        "",
+        "## Pick your stack",
         "",
         "| Stack | Recipe | Engine & Quant | Verified Numbers | Weights |",
         "|---|---|---|---|---|",
     ]
 
     for item in recommended:
-        weights = format_weights(item["weights_label"], item["weights_url"])
+        weights = format_weights("Weights", item["weights_url"])
         lines.append(
             f'| **{item["stack"]}** | [{item["model"]}]({item["repo"]}) | {item["engine_quant"]} | {item["highlights"]} | {weights} |'
         )
@@ -215,7 +211,7 @@ def render_readme(data: dict) -> str:
     lines.extend(
         [
             "",
-            "## Quick Start",
+            "## Quick start",
             "",
             "```bash",
             f'git clone {qs["repo_url"]}',
@@ -223,9 +219,7 @@ def render_readme(data: dict) -> str:
             f'./run.sh   # {qs["run_comment"]}',
             "```",
             "",
-            "Stop and drain cleanly with `./stop.sh`.",
-            "",
-            f'## Latest Breakthrough: {lb["title"]}',
+            f'## {lb["title"]}',
             "",
             lb["intro"],
             "",
@@ -240,11 +234,16 @@ def render_readme(data: dict) -> str:
     lines.extend(
         [
             "",
+            "<details>",
+            "<summary>Kernel changes and quality checks</summary>",
+            "",
             lb["summary"],
             "",
             lb["quality_gates"],
             "",
-            "## All Active Recipes",
+            "</details>",
+            "",
+            "## Recipe catalog",
             "",
             "| Model | Hardware | Engine | Quant | C1 Decode | Prefill | Weights |",
             "|---|---|---|---|---:|---:|---|",
@@ -260,7 +259,7 @@ def render_readme(data: dict) -> str:
     lines.extend(
         [
             "",
-            "C1 decode requires verified Non-Greedy Prose (T=0.7-1.0, Thinking On) receipts; entries without verified receipts are marked Pending until re-measured.",
+            "C1 decode requires verified non-greedy prose (T=0.7-1.0, thinking on). Pending entries need a matching measurement.",
             "",
             "<details>",
             f"<summary>Older checkpoints and archived drops ({len(archive_recipes)} recipes)</summary>",
@@ -281,17 +280,17 @@ def render_readme(data: dict) -> str:
             "",
             "</details>",
             "",
-            "## How Numbers Are Measured",
+            "## How we measure performance",
             "",
             "- Primary benchmarking and cluster verification use [Sparkline](https://github.com/sfxnz/sparkline) (decode concurrency sweeps, salted cold prefill context ladders, TTFT, unified memory headroom, and GPU clock/swap telemetry).",
-            "- Every recipe pins its container image digest and weight revision; raw receipts live in each repo's `evidence/` or `results/` folder.",
+            "- Every recipe pins its container image digest and weight revision. Raw receipts live in each repo's `evidence/` or `results/` folder.",
             "- Knobs change one at a time against a frozen baseline and revert when they do not clear noise.",
             "- `run.sh` rejects settings measured to fail on GB10 unified memory instead of burying warnings in footnotes.",
             "- Read unified memory headroom with `free -h`, not `nvidia-smi`.",
             "",
             "## Hardware",
             "",
-            "Two NVIDIA DGX Spark (GB10) nodes over the QSFP RoCE link (`10.100.8.1` / `10.100.8.2`), tensor-parallel 2, head `spark1`, worker `spark2`. Pin `NCCL_IB_HCA` because GB10 exposes four HCAs and two are DOWN.",
+            "Two-node recipes use NVIDIA DGX Spark (GB10) over a direct QSFP RoCE link. Set `NCCL_IB_HCA` to the active interfaces on your pair.",
             "",
             "## Related",
             "",
@@ -303,6 +302,48 @@ def render_readme(data: dict) -> str:
     )
 
     return "\n".join(lines)
+
+
+# Palette for the Local AI identity. Intermediate values mix the two inks.
+PALETTE = ('#14100d', '#1f1a16', '#2e2822', '#484037', '#837766', '#b0a18b', '#cfbda4', '#edd9bc')
+
+
+def check_artwork(data: dict) -> list[str]:
+    errors = []
+    folder = ROOT / "assets"
+    if data["hero"]["image"] != "assets/hero.svg":
+        errors.append("Point the catalog at assets/hero.svg")
+    for name in ("hero.svg", "social-preview.svg", "social-preview.png"):
+        if not (folder / name).is_file():
+            errors.append(f"Missing assets/{name}")
+    for path in folder.glob("*.svg"):
+        src = path.read_text(encoding="utf-8")
+        try:
+            svg = ET.fromstring(src)
+        except ET.ParseError as exc:
+            errors.append(f"{path.name} is not valid SVG ({exc})")
+            continue
+        if not svg.get("viewBox") or not svg.get("aria-label"):
+            errors.append(f"{path.name} needs a viewBox and accessible name")
+        if not svg.findall(".//{*}path") or not svg.findall(".//{*}g[@aria-label]"):
+            errors.append(f"Missing pixel lettering in {path.name}")
+        for el in svg.iter():
+            if el.tag.split("}")[-1] in {"script", "style", "image", "linearGradient", "radialGradient"}:
+                errors.append(f"Use only flat, self-contained art in {path.name}")
+            for key, value in el.items():
+                if key in ("fill", "stroke") and value.lower() not in (*PALETTE, "none"):
+                    errors.append(f"Unexpected {key} in {path.name}")
+                if key == "style" or key.endswith("href"):
+                    errors.append(f"Use inline presentation attributes in {path.name}")
+    preview = folder / "social-preview.png"
+    if preview.exists():
+        png = preview.read_bytes()
+        if (not png.startswith(b"\x89PNG\r\n\x1a\n") or len(png) >= 1_000_000
+                or png[16:24] != struct.pack(">II", 1280, 640)):
+            errors.append("Social preview must be a 1280 x 640 PNG under 1 MB")
+    if "shields.io/" in render_readme(data):
+        errors.append("Use text links in place of coloured badges")
+    return errors
 
 
 def check_no_em_dash(paths: list[Path]) -> list[str]:
@@ -331,6 +372,8 @@ def main() -> int:
         return 1
 
     errors = validate_catalog(data)
+    if not errors:
+        errors.extend(check_artwork(data))
     if errors:
         for err in errors:
             print(f"ERROR: {err}", file=sys.stderr)
@@ -350,8 +393,7 @@ def main() -> int:
         CATALOG_PATH,
         README_PATH,
         ROOT / "scripts" / "render.py",
-        ROOT / "assets" / "hero-obsidian-r48.svg",
-        ROOT / "assets" / "social-preview.svg",
+        *sorted((ROOT / "assets").glob("*.svg")),
         ROOT / ".github" / "workflows" / "check.yml",
     ]
     hygiene_errors = check_no_em_dash(check_files)
@@ -369,7 +411,7 @@ def main() -> int:
         print("ERROR: README.md is out of sync with catalog.json; run `python3 scripts/render.py --write`", file=sys.stderr)
         return 1
 
-    print(f"OK: catalog.json valid ({len(data['all_recipes'])} recipes), README.md in sync, 0 em dashes")
+    print(f"OK: catalog.json valid ({len(data['all_recipes'])} recipes), README.md in sync, artwork checked, 0 em dashes")
     return 0
 
 
